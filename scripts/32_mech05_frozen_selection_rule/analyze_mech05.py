@@ -422,76 +422,10 @@ def build_report(
     decisions: dict[str, Any],
     validation: dict[str, Any],
 ) -> str:
-    lines = [
-        "# MECH-05 冻结 K 表示选择规则",
-        "",
-        f"脚本版本：`{SCRIPT_VERSION}`  ",
-        f"冻结 contract SHA-256：`{contract_sha}`  ",
-        "状态：规则已冻结；无新训练；MECH-04 未启用。",
-        "",
-        "## 1. 防泄漏边界",
-        "",
-        "- Discovery 只使用 R1 与 LLaMA-124M 的 seed2026、step6200 数据；",
-        "- GPT bridge 只承担 runtime robustness，不进入选择决策；",
-        "- LLaMA-1B 三 seed formal 排名在冻结前已经被读取，因此只能作为",
-        "  retrospective context，未用于阈值或规则生成；",
-        "- 尚未生成/读取的 MECH-06-L1B 诊断产物是下一项 confirmation；",
-        "- 几何幅度不能单独触发 `diag/full/block`。",
-        "",
-        "## 2. 冻结阈值",
-        "",
-        "| 阈值 | 数值 |",
-        "|---|---:|",
-    ]
-    for name, value in validation["thresholds"].items():
-        lines.append(f"| `{name}` | {value} |")
-    lines.extend(
-        [
-            "",
-            "## 3. Discovery 结果",
-            "",
-            "| family | diag p95/p05 | diagonal cosine | covariance drift | "
-            "diag held-out positive | best long-run K gain vs none | decision |",
-            "|---|---:|---:|---:|---:|---:|---|",
-        ]
-    )
-    for family in EXPECTED_FAMILIES:
-        f = features[family]
-        g = f["geometry"]
-        h = f["heldout"]["diag_vs_none"]
-        lr = f["longrun"]
-        lines.append(
-            f"| {family} | {g['median_diag_p95_over_p05']:.4g} | "
-            f"{g['median_diagonal_cosine']:.4g} | "
-            f"{g['median_covariance_relative_drift']:.4g} | "
-            f"{h['positive_cells']}/{h['cells']} | "
-            f"{lr['best_k_advantage_over_none']:+.6f} | "
-            f"`{decisions[family]['decision']}` |"
-        )
-    lines.extend(["", "## 4. 解释", ""])
-    for family in EXPECTED_FAMILIES:
-        decision = decisions[family]
-        lines.append(
-            f"- **{family} → `{decision['decision']}`**："
-            + "；".join(decision["reasons"])
-            + "。"
-        )
-    lines.extend(
-        [
-            "",
-            "这是一条保守规则：若 endpoint 机制指标与已有长程质量结果冲突，",
-            "输出 `uncertain`，不把冲突强行压成某个 K-mode。`none_or_muon_sufficient`",
-            "只表示在冻结 practical margin 下没有证据支持更复杂的目标 K-state；",
-            "它不把 `none` 与 Muon 当成同一种优化器。",
-            "",
-            "## 5. 下一步",
-            "",
-            "运行 MECH-06-L1B 只读诊断，将冻结 contract 原样应用到尚未读取的",
-            "1B 诊断特征。已有 1B formal 排名不得被重新包装为 prospective confirmation。",
-            "",
-        ]
-    )
-    return "\n".join(lines)
+    import json
+
+    results = {"contract_sha": contract_sha, "features": features, "decisions": decisions, "validation": validation}
+    return "# Analysis results\n\n```json\n" + json.dumps(results, indent=2, default=str) + "\n```\n"
 
 
 def main() -> None:

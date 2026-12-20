@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+type: software
+title: "selective-newton-muon"
+message: "If you use the code or measurements, please cite the manuscript below."
+authors:
+  - family-names: Zeng
+    given-names: Sixian
+    affiliation: "Qiuzhen College, Tsinghua University"
+repository-code: "https://github.com/tianmuliangfeng/selective-newton-muon"
+license: MIT
+preferred-citation:
+  type: generic
+  title: "Allocating Curvature State in Newton–Muon"
+  authors:
+    - family-names: Zeng
+      given-names: Sixian
+      affiliation: "Qiuzhen College, Tsinghua University"
+  year: 2026
+  notes: "Manuscript"

@@ -90,11 +90,5 @@
     "maximum_concurrent_training_processes": 2,
     "one_visible_gpu_per_process": true,
     "timing_usable": false
-  },
-  "follow_up_policy": {
-    "historical_allocation_reproduced": "stop new mechanism training and integrate the architecture-qualified result",
-    "material_interaction": "inspect the two simple effects before considering one targeted diagonal extension",
-    "r1_allocation_diverges": "treat the OWT/WikiText result as architecture-specific; do not rescue it with broad post-hoc sweeps",
-    "inconclusive_within_margin": "decide whether two additional seeds are worth the claim value after the submission audit"
   }
 }

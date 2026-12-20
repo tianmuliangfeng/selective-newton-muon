@@ -19,7 +19,7 @@ PARENT_SOURCE_SHA256 = {
         "043c758f3d5eb5d1abc9e1f9029a8d085a238cf169ef69ba86580014699dc401",
 }
 
-# The anonymous release rewrites only portable path defaults in two parent
+# The public release rewrites only portable path defaults in two parent
 # controllers.  Both accepted scientific hashes and public package hashes are
 # pinned so source derivation remains fail-closed in either tree.
 PUBLIC_PARENT_SOURCE_SHA256 = {

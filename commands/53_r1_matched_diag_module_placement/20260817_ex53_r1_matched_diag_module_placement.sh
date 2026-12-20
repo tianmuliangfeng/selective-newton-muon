@@ -27,7 +27,7 @@ EX53_OFFICIAL_REPO="${EX53_OFFICIAL_REPO:-${SNM_OFFICIAL_REPO}}"
 EX53_RESULT_ROOT="${EX53_RESULT_ROOT:-${SNM_RESULTS_ROOT}/53_r1_matched_diag_module_placement}"
 EX53_GPUS="${EX53_GPUS:-0}"
 EX53_WANDB_MODE="${EX53_WANDB_MODE:-disabled}"
-EX53_WANDB_PROJECT="${EX53_WANDB_PROJECT:-anonymous-optimizer-artifact-ex53}"
+EX53_WANDB_PROJECT="${EX53_WANDB_PROJECT:-selective-newton-muon-ex53}"
 export EX53_OFFICIAL_REPO
 
 if [[ "${STAGE}" == "resume" ]]; then

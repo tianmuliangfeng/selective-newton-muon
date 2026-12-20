@@ -12,7 +12,8 @@ requires-python = ">=3.10"
 dependencies = ["torch>=2.3"]
 
 [project.optional-dependencies]
-experiments = ["datasets", "numpy", "pandas", "requests", "tiktoken", "wandb"]
+figures = ["numpy>=1.24", "matplotlib>=3.8"]
+experiments = ["datasets", "huggingface-hub", "matplotlib>=3.8", "numpy>=1.24", "pandas", "pillow", "pyarrow", "requests", "scipy", "tiktoken", "wandb"]
 test = ["pytest>=8"]
 
 [tool.setuptools]

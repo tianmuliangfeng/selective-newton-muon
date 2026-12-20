@@ -45,7 +45,7 @@ ACTIVE_RUN_FILE="${EX54_ACTIVE_RUN_FILE:-${RESULT_ROOT}/LATEST_EX54_MOONLIGHT_RU
 PROTOCOL_TAG="moonlight_fair_parallel_ex19_exact_v4"
 PROTOCOL_MARKER_NAME=".ex54_launcher_protocol_v4"
 WANDB_MODE="${EX54_WANDB_MODE:-disabled}"
-WANDB_PROJECT="${EX54_WANDB_PROJECT:-anonymous-optimizer-artifact-ex54}"
+WANDB_PROJECT="${EX54_WANDB_PROJECT:-selective-newton-muon-ex54}"
 
 CONTROLLER="${REPO}/scripts/54_llama_moonlight_multiscale_multibudget/run_suite.py"
 VIEW_BUILDER="${REPO}/scripts/54_llama_moonlight_multiscale_multibudget/prepare_frozen50_view.py"

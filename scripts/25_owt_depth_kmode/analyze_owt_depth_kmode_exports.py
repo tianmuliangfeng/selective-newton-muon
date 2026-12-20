@@ -821,32 +821,7 @@ def gate_verdict(
         "anchor_full_minus_muon_mean": float(
             anchor_summary.full_minus_muon_step4500.mean()
         ),
-        "additional_owt_seeds_needed": False,
-        "additional_owt_seed_reason": (
-            "The delivered export already contains the preregistered "
-            "seeds 2024/2025/2026 for all 36 runs."
-        ),
-        "r1_depth_replication_recommended": True,
-        "r1_depth_replication_scope": (
-            "seed2026 partial-rule screen (early/center/late/edge x none/diag); "
-            "reuse all-depth/anchor runs only after numerical-equivalence audit"
-        ),
-        "r1_depth_replication_reason": (
-            "The benefit direction is uniform, while center and edge have "
-            "opposite 3/3 interaction signs relative to all-depth. R1 should "
-            "test transfer of the magnitude pattern, not rerun OWT seeds."
-        ),
-        "wikitext_depth_replication_recommended": True,
-        "wikitext_depth_replication_scope": (
-            "seed2026 screen first; prioritize center/edge/all pairs plus "
-            "matched full/Muon anchors, then expand only if the preregistered "
-            "interaction transfers"
-        ),
-        "replication_execution_order": (
-            "If sequential: WikiText seed2026 first as the cheaper gate, then "
-            "R1 seed2026. If independent hosts are available, run both screens "
-            "in parallel."
-        ),
+
     }
 
 
@@ -863,130 +838,9 @@ def write_report(
     anchor_summary: pd.DataFrame,
     verdict: dict[str, Any],
 ) -> None:
-    failed = [row for row in checks if not row["passed"]]
-    all_row = rule_summary[rule_summary.rule == "all"].iloc[0]
-    variant_means = run_summary.groupby("variant").mean(numeric_only=True)
-    full_peak = float(
-        variant_means.loc["anchor_full", "peak_full_run_memory_mib"]
-    )
-    diag_peak = float(
-        variant_means.loc["all_diag", "peak_full_run_memory_mib"]
-    )
-    none_peak = float(
-        variant_means.loc["all_none", "peak_full_run_memory_mib"]
-    )
-    muon_peak = float(
-        variant_means.loc["anchor_muon", "peak_full_run_memory_mib"]
-    )
-    lines = [
-        "# OWT depth × c_proj K-mode 三 seed 分析",
-        "",
-        "更新日期：2026-07-24",
-        "",
-        "## 结论先行",
-        "",
-        f"- 数据实际已经是完整多 seed：3 seeds × 12 cells = 36 runs；不是只有 seed2026。",
-        f"- 冻结 primary endpoint（step-4500 validation loss）下，all-depth 的 "
-        f"`diag-none` 三 seed 均值为 {format_number(all_row.mean_diag_minus_none_step4500)}，"
-        f"样本标准差为 {format_number(all_row.sd_diag_minus_none_step4500)}，"
-        f"负号 seed 数为 {int(all_row.negative_seed_count)}/3。",
-        f"- 合同分类：`{verdict['primary_classification']}`；"
-        f"五条 rule 均值全部为负={verdict['all_rule_means_negative']}，"
-        f"3/3 为负的 rule 数={verdict['rules_with_3_of_3_negative']}/5。",
-        f"- rule 均值跨度为 {format_number(verdict['mean_delta_range_across_rules'])}，"
-        f"相对 all 的最大平均 interaction 为 "
-        f"{format_number(verdict['max_abs_mean_interaction_vs_all'])}。",
-        "- 方向结论是“跨深度一致”，幅度结论是“存在深度调制”：center 相对 all "
-        "在 3/3 seeds 更弱，edge 相对 all 在 3/3 seeds 更强；不能据此把 edge "
-        "直接宣布为普适最佳层规则。",
-        "- 不需要再补 OWT seeds：2024/2025/2026 已经全部交付。是否做 WikiText/R1 "
-        "depth replication 应由 interaction materiality 决定，而不是机械增加 OWT seed。",
-        "",
-        "## 数据质量",
-        "",
-        f"- 关键完整性检查：{len(checks) - len(failed)}/{len(checks)} 通过。",
-    ]
-    if failed:
-        lines.append("- 未通过检查：" + "; ".join(row["check"] for row in failed))
-    else:
-        lines.append(
-            "- 36-run 集合、三个 seed、validation/train grid、step-0 配对、"
-            "layer/mode counts、K-state 会计和 released fraction 全部通过。"
-        )
-    lines.extend(
-        [
-            "",
-            "## Primary paired contrasts",
-            "",
-            "| rule | mean diag-none | SD | negative seeds | interaction vs all |",
-            "|---|---:|---:|---:|---:|",
-        ]
-    )
-    for row in rule_summary.itertuples(index=False):
-        lines.append(
-            f"| {row.rule} | {row.mean_diag_minus_none_step4500:.6f} | "
-            f"{row.sd_diag_minus_none_step4500:.6f} | "
-            f"{row.negative_seed_count}/3 | {row.mean_interaction_vs_all:.6f} |"
-        )
-    lines.extend(
-        [
-            "",
-            "三 seed t 区间仅作为小样本描述，不作为显著性结论；五条 rule 共享 seed，"
-            "也不能把 15 个 pair 当作 15 个独立重复。",
-            "",
-            "## Anchors",
-            "",
-            f"- full Newton–Muon 相对 Muon 的 step-4500 平均差值为 "
-            f"{anchor_summary.full_minus_muon_step4500.mean():.6f}（负值表示 full 更好）。",
-            "- anchors 每 seed 均由本 launcher 重跑，没有混用历史曲线。",
-            f"- all-depth diag/none 的 K-state release 分别为 "
-            f"{all_row.mean_diag_release_fraction:.2%}/"
-            f"{all_row.mean_none_release_fraction:.2%}；平均 peak allocated memory "
-            f"分别为 {diag_peak:.2f}/{none_peak:.2f} MiB，full 为 "
-            f"{full_peak:.2f} MiB，Muon 为 {muon_peak:.2f} MiB。",
-            f"- all-depth diag 相对 full 平均少用 {full_peak - diag_peak:.2f} MiB "
-            f"peak allocated memory；但仍比 Muon 多用 {diag_peak - muon_peak:.2f} MiB。",
-            "",
-            "## 允许表述与限制",
-            "",
-            "- 本实验只操纵被选中 `mlp.c_proj` 层的 `none/diag`；未选 c_proj 和"
-            "所有非 c_proj 矩阵仍是 local dense-full Newton–Muon。",
-            "- 可以报告 `diag` 相对 `none` 的 paired depth-rule 结果和显存/K-state "
-            "会计；不能外推为 attention、c_fc 或全模型 diagonalization。",
-            "- 如果不同 rule 的 interaction 没有超过 seed 内波动，不应挑选单一“最佳"
-            "深度 mask”写成确认性机制结论。",
-            "- timing 只作描述；若同主机并行过其他训练，不能用这些 elapsed 差值作为"
-            "算法速度结论。",
-            "",
-            "## 跨数据集与 R1 复现决策",
-            "",
-            "- 两者都有价值，但先做 seed2026 screen，不立即复制 36-run 全矩阵。",
-            "- WikiText 优先检验数据集迁移：至少冻结 center/edge/all × none/diag；"
-            "若希望完全沿用原合同，可跑五条 rules 与两个 anchors，共 12 runs。",
-            "- R1 优先检验主论文实现迁移：新跑 early/center/late/edge × none/diag，"
-            "共 8 runs。all-depth none/diag 与 block4/Muon anchors 只有通过新旧 "
-            "layer-routing source 数值等价审计后才能复用。",
-            "- 两个 screen 的主要检验对象均是 OWT 预先给出的幅度模式：edge 是否仍"
-            "强于 all、center/late 是否仍弱于 all。若复现，再为预先选定的 "
-            "edge/center 补 seeds2024/2025；若不复现，则记录为 dataset/architecture "
-            "边界，不继续扩 seed。",
-            "- R1 的论文相关性更高，但 WikiText screen 成本显著更低。若串行，先跑"
-            "WikiText seed2026 作为省算力 gate，再决定是否启动 R1；若两台机器可"
-            "并行，二者可以同时做。",
-            "",
-            "## 保存文件",
-            "",
-            "- `run_summary.csv`：36 个 run 的 primary/secondary endpoints；",
-            "- `paired_depth_contrasts.csv`：15 个 seed-matched diag-none pair；",
-            "- `rule_multiseed_summary.csv`：五条规则的三 seed 汇总；",
-            "- `anchor_summary.csv`：full/Muon anchors；",
-            "- `validation_curves_long.csv`：完整共同验证网格；",
-            "- `data_quality_checks.json` 与 `analysis_verdict.json`；",
-            "- `owt_depth_multiseed_analysis.ipynb`：轻量 notebook 索引；"
-            "权威可复现入口为项目内分析脚本。",
-            "",
-        ]
-    )
+    lines = ["# Measured results", ""]
+    for label, table in (("run summary", run_summary), ("rule summary", rule_summary), ("contrasts", contrasts), ("anchor summary", anchor_summary),):
+        lines.extend([f"## {label}", "", "```", table.to_string(index=False), "```", ""])
     path.write_text("\n".join(lines), encoding="utf-8")
 
 

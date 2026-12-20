@@ -1,0 +1,136 @@
+environment,endpoint,rule,seed,metric,window_definition,diag_minus_none
+OWT,step 4500,all,2024,endpoint,,-0.014850139617919922
+OWT,step 4500,all,2024,late_window,late-3 validation mean,-0.017007033030191465
+OWT,step 4500,all,2024,normalized_auc,,-0.012297285927666657
+OWT,step 4500,all,2025,endpoint,,-0.014163970947264737
+OWT,step 4500,all,2025,late_window,late-3 validation mean,-0.016504764556884766
+OWT,step 4500,all,2025,normalized_auc,,-0.0088018841213646226
+OWT,step 4500,all,2026,endpoint,,-0.012775897979736328
+OWT,step 4500,all,2026,late_window,late-3 validation mean,-0.014543374379475615
+OWT,step 4500,all,2026,normalized_auc,,-0.012820164362589814
+OWT,step 4500,center,2024,endpoint,,-0.0062947273254394531
+OWT,step 4500,center,2024,late_window,late-3 validation mean,-0.011602401733398438
+OWT,step 4500,center,2024,normalized_auc,,-0.0088251166873511977
+OWT,step 4500,center,2025,endpoint,,-0.011368751525879794
+OWT,step 4500,center,2025,late_window,late-3 validation mean,-0.0055597623189287404
+OWT,step 4500,center,2025,normalized_auc,,-0.004361205630832643
+OWT,step 4500,center,2026,endpoint,,-0.002819061279296875
+OWT,step 4500,center,2026,late_window,late-3 validation mean,-0.00051228205362985335
+OWT,step 4500,center,2026,normalized_auc,,-0.0015113088819713738
+OWT,step 4500,early,2024,endpoint,,-0.02094268798828125
+OWT,step 4500,early,2024,late_window,late-3 validation mean,-0.018109003702799775
+OWT,step 4500,early,2024,normalized_auc,,-0.011170334286160433
+OWT,step 4500,early,2025,endpoint,,-0.0065178871154785156
+OWT,step 4500,early,2025,late_window,late-3 validation mean,-0.0060742696126308005
+OWT,step 4500,early,2025,normalized_auc,,-0.0029687616560201135
+OWT,step 4500,early,2026,endpoint,,-0.013504505157470703
+OWT,step 4500,early,2026,late_window,late-3 validation mean,-0.012938658396402403
+OWT,step 4500,early,2026,normalized_auc,,-0.007743650012545622
+OWT,step 4500,edge,2024,endpoint,,-0.017216205596923828
+OWT,step 4500,edge,2024,late_window,late-3 validation mean,-0.015946706136067412
+OWT,step 4500,edge,2024,normalized_auc,,-0.011229965421888366
+OWT,step 4500,edge,2025,endpoint,,-0.020462036132813388
+OWT,step 4500,edge,2025,late_window,late-3 validation mean,-0.016154766082763672
+OWT,step 4500,edge,2025,normalized_auc,,-0.013186189863416686
+OWT,step 4500,edge,2026,endpoint,,-0.01784515380859375
+OWT,step 4500,edge,2026,late_window,late-3 validation mean,-0.013922055562336944
+OWT,step 4500,edge,2026,normalized_auc,,-0.0075259208679199219
+OWT,step 4500,late,2024,endpoint,,-0.008769989013671875
+OWT,step 4500,late,2024,late_window,late-3 validation mean,-0.0063317616780595998
+OWT,step 4500,late,2024,normalized_auc,,-0.0091090732150611586
+OWT,step 4500,late,2025,endpoint,,-0.0078125
+OWT,step 4500,late,2025,late_window,late-3 validation mean,-0.0045410792032871683
+OWT,step 4500,late,2025,normalized_auc,,-0.0027382108900280144
+OWT,step 4500,late,2026,endpoint,,-0.012294292449951172
+OWT,step 4500,late,2026,late_window,late-3 validation mean,-0.0060116449991856058
+OWT,step 4500,late,2026,normalized_auc,,-0.0046767923567028191
+WikiText-103,step 4500,all,2024,endpoint,,-0.012930393218993697
+WikiText-103,step 4500,all,2024,late_window,late-3 validation mean,-0.018077373504638672
+WikiText-103,step 4500,all,2024,normalized_auc,,-0.01167607307434082
+WikiText-103,step 4500,all,2025,endpoint,,-0.010768175125121626
+WikiText-103,step 4500,all,2025,late_window,late-3 validation mean,-0.011061509450276841
+WikiText-103,step 4500,all,2025,normalized_auc,,-0.0051792330212068194
+WikiText-103,step 4500,all,2026,endpoint,,-0.022346735000610352
+WikiText-103,step 4500,all,2026,late_window,late-3 validation mean,-0.023791392644246567
+WikiText-103,step 4500,all,2026,normalized_auc,,-0.013407667477926211
+WikiText-103,step 4500,center,2024,endpoint,,-0.021919965744018555
+WikiText-103,step 4500,center,2024,late_window,late-3 validation mean,-0.024463653564453125
+WikiText-103,step 4500,center,2024,normalized_auc,,-0.012965374522738493
+WikiText-103,step 4500,center,2025,endpoint,,-0.0081005096435551316
+WikiText-103,step 4500,center,2025,late_window,late-3 validation mean,-0.0092361768086752782
+WikiText-103,step 4500,center,2025,normalized_auc,,-0.0053782992892790205
+WikiText-103,step 4500,center,2026,endpoint,,-0.0043957233428950637
+WikiText-103,step 4500,center,2026,late_window,late-3 validation mean,-0.0041597684224443654
+WikiText-103,step 4500,center,2026,normalized_auc,,-0.0031906101438732293
+WikiText-103,step 4500,early,2024,endpoint,,-0.024383068084717241
+WikiText-103,step 4500,early,2024,late_window,late-3 validation mean,-0.023246129353841294
+WikiText-103,step 4500,early,2024,normalized_auc,,-0.01236579153272821
+WikiText-103,step 4500,early,2025,endpoint,,-0.018894672393799272
+WikiText-103,step 4500,early,2025,late_window,late-3 validation mean,-0.017886241277059067
+WikiText-103,step 4500,early,2025,normalized_auc,,-0.011822753482395143
+WikiText-103,step 4500,early,2026,endpoint,,-0.01120758056640625
+WikiText-103,step 4500,early,2026,late_window,late-3 validation mean,-0.0086980660756430517
+WikiText-103,step 4500,early,2026,normalized_auc,,-0.0040418571896028155
+WikiText-103,step 4500,edge,2024,endpoint,,-0.023361206054687944
+WikiText-103,step 4500,edge,2024,late_window,late-3 validation mean,-0.022003968556721709
+WikiText-103,step 4500,edge,2024,normalized_auc,,-0.0093569225735130601
+WikiText-103,step 4500,edge,2025,endpoint,,-0.024153947830200195
+WikiText-103,step 4500,edge,2025,late_window,late-3 validation mean,-0.019575198491414536
+WikiText-103,step 4500,edge,2025,normalized_auc,,-0.011063483026292786
+WikiText-103,step 4500,edge,2026,endpoint,,-0.013565063476562944
+WikiText-103,step 4500,edge,2026,late_window,late-3 validation mean,-0.012597401936848662
+WikiText-103,step 4500,edge,2026,normalized_auc,,-0.0071579085455999447
+WikiText-103,step 4500,late,2024,endpoint,,-0.018465518951416016
+WikiText-103,step 4500,late,2024,late_window,late-3 validation mean,-0.017602364222208511
+WikiText-103,step 4500,late,2024,normalized_auc,,-0.0094825956556530144
+WikiText-103,step 4500,late,2025,endpoint,,-0.0079538822174067825
+WikiText-103,step 4500,late,2025,late_window,late-3 validation mean,-0.0082335472106933594
+WikiText-103,step 4500,late,2025,normalized_auc,,-0.0042180882559881283
+WikiText-103,step 4500,late,2026,endpoint,,0.00049972534179598682
+WikiText-103,step 4500,late,2026,late_window,late-3 validation mean,0.00037916501363133293
+WikiText-103,step 4500,late,2026,normalized_auc,,0.0017415947384309405
+FineWeb,step 6200,early,2024,endpoint,,-0.0050000000000003375
+FineWeb,step 6200,early,2024,late_window,tail-5 validation mean,-0.0049800000000006506
+FineWeb,step 6200,early,2024,normalized_auc,,-0.0055822580645159547
+FineWeb,step 6200,center,2024,endpoint,,-0.0037000000000002586
+FineWeb,step 6200,center,2024,late_window,tail-5 validation mean,-0.0036600000000008848
+FineWeb,step 6200,center,2024,normalized_auc,,-0.0048604838709676024
+FineWeb,step 6200,late,2024,endpoint,,-0.0022000000000002018
+FineWeb,step 6200,late,2024,late_window,tail-5 validation mean,-0.0023800000000004928
+FineWeb,step 6200,late,2024,normalized_auc,,-0.0045209677419348893
+FineWeb,step 6200,edge,2024,endpoint,,-0.0030999999999998806
+FineWeb,step 6200,edge,2024,late_window,tail-5 validation mean,-0.0032600000000000406
+FineWeb,step 6200,edge,2024,normalized_auc,,-0.0048250000000007454
+FineWeb,step 6200,all,2024,endpoint,,-0.0052000000000003155
+FineWeb,step 6200,all,2024,late_window,tail-5 validation mean,-0.0052999999999996383
+FineWeb,step 6200,all,2024,normalized_auc,,-0.0087193548387087816
+FineWeb,step 6200,early,2025,endpoint,,-0.0051999999999998714
+FineWeb,step 6200,early,2025,late_window,tail-5 validation mean,-0.0053400000000003445
+FineWeb,step 6200,early,2025,normalized_auc,,-0.0079838709677413355
+FineWeb,step 6200,center,2025,endpoint,,-0.0038999999999997925
+FineWeb,step 6200,center,2025,late_window,tail-5 validation mean,-0.0038800000000001056
+FineWeb,step 6200,center,2025,normalized_auc,,-0.0050411290322576185
+FineWeb,step 6200,late,2025,endpoint,,-0.0026000000000001577
+FineWeb,step 6200,late,2025,late_window,tail-5 validation mean,-0.0027399999999992986
+FineWeb,step 6200,late,2025,normalized_auc,,-0.0047887096774195115
+FineWeb,step 6200,edge,2025,endpoint,,-0.0038999999999997925
+FineWeb,step 6200,edge,2025,late_window,tail-5 validation mean,-0.0040000000000000036
+FineWeb,step 6200,edge,2025,normalized_auc,,-0.0060056451612906514
+FineWeb,step 6200,all,2025,endpoint,,-0.0057000000000000384
+FineWeb,step 6200,all,2025,late_window,tail-5 validation mean,-0.0058800000000003294
+FineWeb,step 6200,all,2025,normalized_auc,,-0.0094201612903228593
+FineWeb,step 6200,early,2026,endpoint,,-0.0043999999999999595
+FineWeb,step 6200,early,2026,late_window,tail-5 validation mean,-0.0044200000000005346
+FineWeb,step 6200,early,2026,normalized_auc,,-0.0072467741935491325
+FineWeb,step 6200,center,2026,endpoint,,-0.0039000000000002366
+FineWeb,step 6200,center,2026,late_window,tail-5 validation mean,-0.0039000000000002366
+FineWeb,step 6200,center,2026,normalized_auc,,-0.0060088709677432739
+FineWeb,step 6200,late,2026,endpoint,,-0.0026999999999999247
+FineWeb,step 6200,late,2026,late_window,tail-5 validation mean,-0.0027400000000001867
+FineWeb,step 6200,late,2026,normalized_auc,,-0.0045814516129039085
+FineWeb,step 6200,edge,2026,endpoint,,-0.0028999999999999027
+FineWeb,step 6200,edge,2026,late_window,tail-5 validation mean,-0.0029600000000002957
+FineWeb,step 6200,edge,2026,normalized_auc,,-0.0055701612903238384
+FineWeb,step 6200,all,2026,endpoint,,-0.0051999999999998714
+FineWeb,step 6200,all,2026,late_window,tail-5 validation mean,-0.0053000000000000824
+FineWeb,step 6200,all,2026,normalized_auc,,-0.0087645161290308415

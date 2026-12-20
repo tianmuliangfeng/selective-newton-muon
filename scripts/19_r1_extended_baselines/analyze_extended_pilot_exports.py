@@ -444,76 +444,8 @@ def main() -> None:
     r1_muon = float(r1_step[r1_step.method == "muon"].r1_val_loss_step_1000.iloc[0])
     r1_diag = float(r1_step[r1_step.method == "diag"].r1_val_loss_step_1000.iloc[0])
 
-    report = f"""# R1 extended-baseline 1000-step pilot analysis
-
-Date: 2026-07-21  
-Status: `{status}`  
-Primary screening endpoint: validation loss at step 1000 under matched seed/token/evaluation budget.
-
-## Technical summary
-
-- **Moonlight `r1scale` is the only candidate close to the existing R1 optimizers at step 1000.** It finishes at {moon.final_val_loss_step_1000:.4f}, only {moon.final_val_loss_step_1000-r1_muon:+.4f} versus R1 Muon ({r1_muon:.4f}), although it remains {moon.final_val_loss_step_1000-r1_diag:+.4f} behind R1 diag ({r1_diag:.4f}).
-- **The primary step-1000 endpoint selects:** Moonlight `r1scale` ({moon.matrix_lr:g}), NorMuon `r1scale` ({nor.matrix_lr:g}), and AdamW `low` (base {adam.auxiliary_lr:g}, hidden {adam.matrix_lr:g}). AdamW-low also wins AUC; Moonlight-high and NorMuon-official learn faster early, but the selected lower-LR cells cross them at steps 900 and 700 respectively and finish better.
-- **Advance one selected cell per method to 6200-step seed2026 formal.** Moonlight is the competitive modern baseline; NorMuon and AdamW are useful formal reference baselines, but their pilot gaps do not currently challenge the R1 core result.
-- **Do not interpret pilot timing as performance evidence.** Quality/state metrics are usable from W&B; formal evidence still requires the local manifests and runtime/source/init audit.
-
-## Exact pilot results
-
-| Rank | Cell | Aux LR | Matrix LR | Step-1000 val | Tail-3 | Post-initial AUC | Peak MiB | Optimizer state MiB |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|
-"""
-    for rank, item in enumerate(
-        summary.sort_values("final_val_loss_step_1000").itertuples(), start=1
-    ):
-        report += (
-            f"| {rank} | {item.cell} | {item.auxiliary_lr:.6g} | {item.matrix_lr:.6g} | "
-            f"{item.final_val_loss_step_1000:.4f} | {item.tail3_mean:.4f} | "
-            f"{item.post_initial_auc_100_1000:.4f} | {item.peak_allocated_mib:.0f} | "
-            f"{item.optimizer_state_mib:.3f} |\n"
-        )
-
-    report += f"""
-
-## Selected formal configurations
-
-| Method | Selected cell | LR configuration | Step-1000 loss | Gap vs R1 Muon | Decision boundary |
-|---|---|---|---:|---:|---|
-| Moonlight Muon | `moonlight_r1scale` | aux/matrix = 0.0018, wd = 0.1 | {moon.final_val_loss_step_1000:.4f} | {moon.final_val_loss_step_1000-r1_muon:+.4f} | Competitive enough to require full 6200-step test |
-| NorMuon | `normuon_r1scale` | aux = 0.0003, matrix = 0.01, wd = 0.01 | {nor.final_val_loss_step_1000:.4f} | {nor.final_val_loss_step_1000-r1_muon:+.4f} | Formal reference; lower-bound winner, no claim of globally optimal LR |
-| AdamW | `adamw_low` | base = 0.0027, hidden = 0.000432, wd = 0 | {adam.final_val_loss_step_1000:.4f} | {adam.final_val_loss_step_1000-r1_muon:+.4f} | Tuned conventional baseline; disclose three-cell tuning budget |
-
-All formal runs must use 6200 updates, the R1 1800-step warmdown, identical seed2026 initialization/data order, full validation every 100 steps, checkpoint/manifests, and post-training W&B upload. The 1000-step pilot must not be stretched into a formal run.
-
-## Interpretation
-
-Moonlight exhibits the strongest family across the grid. `high` has the better steps-100--1000 AUC (4.1100 versus 4.1598) and leads through step 800, but `r1scale` crosses it at step 900 and finishes 0.0060 lower with the better tail-3 mean. Because the frozen primary screening endpoint is step-1000 loss and formal training is much longer, `r1scale` is the defensible formal choice; the early-AUC tradeoff must remain visible.
-
-NorMuon also shows a horizon-dependent crossover. The official LR has the better post-initial AUC (4.3244 versus 4.3682), while `r1scale` becomes persistently better from step 700 and finishes 0.0126 below official and 0.0555 below high. Because 0.01 is the lower boundary, the pilot selects it on the primary endpoint but does not establish an interior optimum. Running another pilot grid would increase tuning asymmetry; the current boundary choice should instead be disclosed.
-
-AdamW `low` beats official by 0.0462 and high by 0.0426 at step 1000. It is also a lower-bound winner. Use it as a pilot-tuned AdamW baseline, not as the unchanged official AdamW recipe.
-
-## Data quality and limitations
-
-- {len(check_frame)} automated checks: {(check_frame.status == 'PASS').sum()} PASS, {(check_frame.status == 'FAIL').sum()} FAIL.
-- All nine runs share seed2026, batch id `{batches[0]}`, initial validation loss {initial.iloc[0]:.3f}, and complete expected metric/step coverage.
-- MIN/MAX mirrors equal the exported base series; no duplicate cell/metric/step grain or non-finite values were found.
-- W&B alone cannot certify the local source/runtime/init/resume evidence; retain `PASS_WITH_CAVEATS` until the original pilot artifact is archived.
-- LR was selected on seed2026 and the same validation shard. The seed2026 formal is a long-horizon screen, while seeds2024/2025 are the independent confirmation if a method enters the main claim/table.
-
-## Recommended next steps
-
-1. Implement a separate formal mode; do not reuse the pilot's one-step terminal warmdown.
-2. Run `moonlight_r1scale`, `normuon_r1scale`, and `adamw_low` for 6200 steps on seed2026.
-3. Predeclare final validation loss as primary; tail-5, normalized AUC, and steps/tokens-to-target as secondary.
-4. Expand seeds2024/2025 first for Moonlight if its 6200-step endpoint/curve remains competitive. Expand NorMuon or AdamW only if their formal result materially changes the comparison or the final table requires matched seed counts.
-5. Keep wall-clock/throughput outside this experiment; any performance claim belongs to the isolated performance protocol at the end of the project.
-
-## Further questions
-
-- Does Moonlight's small step-1000 gap close, persist, or widen after the 1800-step formal warmdown?
-- Do the lower-bound AdamW/NorMuon selections remain best over the long horizon, or are their early-training rankings budget-specific?
-- If Moonlight is competitive at 6200 steps, is the result stable on seeds2024/2025 without reselecting LR?
-"""
+    report = ("# 1000-step pilot\n\n" + summary.sort_values("final_val_loss_step_1000").to_string(index=False)
+              + "\n\n## Checks\n\n" + check_frame.to_string(index=False) + "\n")
     (output / "EXTENDED_BASELINES_PILOT_ANALYSIS_20260721.md").write_text(
         report, encoding="utf-8"
     )

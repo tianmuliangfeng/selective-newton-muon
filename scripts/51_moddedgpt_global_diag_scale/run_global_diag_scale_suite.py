@@ -31,7 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--training-python", type=Path, required=True)
     parser.add_argument("--gpus", nargs="+", default=["0", "1"])
     parser.add_argument("--wandb-mode", choices=("online", "offline", "disabled"), default="disabled")
-    parser.add_argument("--wandb-project", default="anonymous-optimizer-artifact-ex51")
+    parser.add_argument("--wandb-project", default="selective-newton-muon-ex51")
     parser.add_argument("--wandb-entity", default=None)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()

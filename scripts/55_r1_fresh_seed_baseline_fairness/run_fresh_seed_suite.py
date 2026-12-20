@@ -84,8 +84,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--extended-selection", type=Path, required=True)
     parser.add_argument("--mousse-selection", type=Path, required=True)
     parser.add_argument("--malt-selection", type=Path, required=True)
-    parser.add_argument("--wandb-mode", choices=("online", "offline", "disabled"), default="online")
-    parser.add_argument("--wandb-project", default="Selective-Curvature-State-EX55-FreshSeed-20260817")
+    parser.add_argument(
+        "--malt-pilot-selection", type=Path,
+        help="Local EX49 pilot_selection_verified.json, required at the first preflight.",
+    )
+    parser.add_argument("--wandb-mode", choices=("online", "offline", "disabled"), default="disabled")
+    parser.add_argument("--wandb-project", default="selective-newton-muon-ex55")
     parser.add_argument("--wandb-entity", default=None)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
@@ -419,17 +423,28 @@ def audit_malt_winner_selection(path: Path) -> dict[str, Any]:
     payload = read_json(path)
     selected = payload.get("selected_methods")
     selected = selected if isinstance(selected, dict) else {}
+    selections = payload.get("selections")
+    selections = selections if isinstance(selections, dict) else {}
     checks = {
         "selected": payload.get("status") == "selected",
         "protocol": payload.get("protocol") == "malt_r1_focused_grid_selection_v4",
         "seed_and_steps": payload.get("seed") == 2026 and payload.get("pilot_steps") == 1000,
         "formal_allowed": payload.get("formal_allowed") is True,
         "required_methods": payload.get("required_formal_methods") == ["malt", "malter_eq17"],
-        "malt_cell": isinstance(selected.get("malt"), dict)
-        and selected["malt"].get("cell_id") == SELECTED_CELLS["malt"],
-        "malter_cell": isinstance(selected.get("malter_eq17"), dict)
-        and selected["malter_eq17"].get("cell_id") == SELECTED_CELLS["malter_eq17"],
+        "independent_selection": payload.get("certificate_role") == "independent_pilot_analysis_selection",
+        "dual_selection": payload.get("scientific_result") == "dual_methods_selected",
     }
+    for method, lr in (("malt", 0.0125), ("malter_eq17", 0.015)):
+        summary = selected.get(method)
+        entry = selections.get(method)
+        checks[method] = (
+            isinstance(summary, dict) and isinstance(entry, dict)
+            and summary.get("cell_id") == entry.get("selected_cell_id") == SELECTED_CELLS[method]
+            and summary.get("matrix_lr") == entry.get("selected_matrix_lr") == lr
+            and entry.get("method") == method and entry.get("status") == "selected"
+            and entry.get("formal_allowed") is True and entry.get("formal_eligible") is True
+            and entry.get("boundary_rule_triggered") is False
+        )
     if not all(checks.values()):
         raise RuntimeError(f"accepted MALT/MALTER selection failed: {checks}")
     return {"passed": True, "checks": checks, "sha256": sha256_file(path)}
@@ -599,6 +614,16 @@ def audit_malt_selection_lineage(
     }
 
 
+def local_pilot_selection(args: argparse.Namespace) -> Path:
+    path = args.malt_pilot_selection
+    if path is None or not path.expanduser().is_file():
+        raise RuntimeError(
+            "Set EX55_MALT_PILOT_SELECTION or --malt-pilot-selection to the local "
+            "EX49 pilot_selection_verified.json before the first preflight."
+        )
+    return path.expanduser().resolve()
+
+
 def prepare_self_contained_malt_selection(
     args: argparse.Namespace, inventory_path: Path,
 ) -> Path:
@@ -626,7 +651,12 @@ def prepare_self_contained_malt_selection(
         audit_malt_selection_lineage(target_selection, inventory_path)
         return target_selection
 
-    lineage = audit_malt_selection_lineage(source_selection, inventory_path)
+    # The archived certificate fixes the winners. A local EX49 pilot supplies
+    # the source manifests and the inventory for the current data directory.
+    pilot_selection = local_pilot_selection(args)
+    audit_malt_winner_selection(source_selection)
+    audit_malt_winner_selection(pilot_selection)
+    lineage = audit_malt_selection_lineage(pilot_selection, inventory_path)
     source_pilot = Path(str(lineage["pilot_manifest"]))
     pilot_payload = read_json(source_pilot)
     target_root.mkdir(parents=True, exist_ok=True)
@@ -658,12 +688,13 @@ def prepare_self_contained_malt_selection(
     write_json(target_pilot, pilot_payload)
     files.append({"path": str(target_pilot.resolve()), "sha256": sha256_file(target_pilot)})
 
-    selection_payload = read_json(source_selection)
+    selection_payload = read_json(pilot_selection)
     selection_payload["pilot_manifest"] = str(target_pilot.resolve())
     selection_payload["pilot_manifest_sha256"] = sha256_file(target_pilot)
     selection_payload["ex55_lineage_rebind"] = {
-        "role": "path_rebind_only_no_reselection",
+        "role": "local_ex49_pilot_matches_frozen_winners",
         "source_selection_sha256": sha256_file(source_selection),
+        "local_pilot_selection_sha256": sha256_file(pilot_selection),
         "source_pilot_manifest_sha256": lineage["pilot_manifest_sha256"],
         "data_inventory_certificate_sha256": sha256_file(inventory_path),
     }
@@ -674,6 +705,7 @@ def prepare_self_contained_malt_selection(
         "passed": True,
         "source_selection": str(source_selection.resolve()),
         "source_selection_sha256": sha256_file(source_selection),
+        "local_pilot_selection_sha256": sha256_file(pilot_selection),
         "source_pilot_manifest_sha256": lineage["pilot_manifest_sha256"],
         "data_inventory": str(inventory_path.resolve()),
         "data_inventory_certificate_sha256": sha256_file(inventory_path),
@@ -1147,6 +1179,9 @@ def run_preflight(args: argparse.Namespace) -> None:
     mousse_selection_audit = audit_mousse_selection(inputs["mousse_selection"])
     malt_winner_audit = audit_malt_winner_selection(inputs["malt_selection"])
     preformal_manifest = run_preformal_sensitivity(args, paths, inputs)
+    receipt = args.run_dir / "accepted_inputs/malt_self_contained/lineage_receipt.json"
+    if not receipt.is_file():
+        local_pilot_selection(args)
     inventory = frozen_data_inventory(args, full_verify=True)
     self_contained_malt_selection = prepare_self_contained_malt_selection(args, inventory)
     contract = read_json(paths["contract"])

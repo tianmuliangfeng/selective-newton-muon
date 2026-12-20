@@ -639,13 +639,6 @@ def main() -> None:
             "block4_peak": float(anchors.block4_peak_mib.mean()),
             "muon_peak": float(anchors.muon_peak_mib.mean()),
         },
-        "additional_depth_runs_needed": False,
-        "recommended_paper_position": {
-            "experiment_25": "A; contributes to unified S claim",
-            "experiment_28": "A; contributes to unified S claim",
-            "experiment_29": "S + A",
-            "unified_depth_claim": "S in main text; complete 45 paired contrasts in appendix",
-        },
         "claim_boundary": (
             "Across OWT, WikiText-103, and official R1, diag generally and in R1 uniformly "
             "improves over none across preregistered depth rules. The magnitude ordering is "

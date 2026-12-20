@@ -208,54 +208,10 @@ def write_report(
     effects: pd.DataFrame,
     quality: pd.DataFrame,
 ) -> None:
-    final_agg = aggregate.set_index("metric").loc["final_val_loss"]
-    final_effect = effects.set_index("metric").loc["final_val_loss"]
-    quality_counts = quality["status"].value_counts().to_dict()
-    by_seed = summary.pivot(index="seed", columns="method", values="final_val_loss")
-    lines = [
-        "# R1 学习率交叉实验分析（2026-07-21）",
-        "",
-        "## 证据范围",
-        "",
-        "- 本批 6 个 run 是三种子下的两个缺失交叉单元：`diag@0.9x LR` 与 `Muon@1.0x LR`。",
-        "- 与既有 formal R1 seed2026 的 `diag@1.0x`、`Muon@0.9x` 合并后，可形成 seed2026 的完整 2×2。",
-        "- 目前本地尚无 formal R1 seeds2024/2025 的 W&B 导出，因此三种子的完整 2×2 尚不能最终统计。",
-        f"- 数据审计：PASS={quality_counts.get('PASS', 0)}，WARN={quality_counts.get('WARN', 0)}，FAIL={quality_counts.get('FAIL', 0)}。",
-        "",
-        "## 三种子交叉单元结果",
-        "",
-        "| seed | diag@0.9x final | Muon@1.0x final | diag - Muon |",
-        "|---:|---:|---:|---:|",
-    ]
-    for seed in SEEDS:
-        delta = float(by_seed.loc[seed, "diag"] - by_seed.loc[seed, "muon"])
-        lines.append(f"| {seed} | {by_seed.loc[seed, 'diag']:.4f} | {by_seed.loc[seed, 'muon']:.4f} | {delta:+.4f} |")
-    lines.extend(
-        [
-            "",
-            f"三种子配对均由 diag@0.9x 获胜；final-loss 平均差为 {final_agg['mean_delta']:+.6f}，样本标准差 {final_agg['sample_std']:.6f}。",
-            "",
-            "## seed2026 完整 2×2",
-            "",
-            f"- 方法主效应（diag - Muon）：{final_effect['method_main_effect_diag_minus_muon']:+.6f}。",
-            f"- 学习率主效应（1.0x - 0.9x）：{final_effect['lr_main_effect_high_minus_low']:+.6f}。",
-            f"- 方法×学习率交互：{final_effect['method_by_lr_interaction']:+.6f}。",
-            f"- 方法主效应绝对值约为学习率主效应的 {final_effect['abs_method_to_lr_main_effect_ratio']:.1f} 倍。",
-            "",
-            "## 与既有证据的关系",
-            "",
-            "- 60-run 本地统一参考管线中，Muon 在 OWT/WikiText 12L 的三种子均值最优，而 diag 在 OWT 18L、OWT 24L、WikiText 24L 最优；它说明方法排序存在训练 regime 交互，但使用的是旧本地 Muon，不能与本实验合并统计。",
-            "- 官方 R0 中 block4 为 3.2638、Muon 为 3.2770，方向与 R1 一致，但 R0 同时存在不同初始化和不同 LR，只能视为官方 recipe 复现。",
-            "- R1 seed2026 固定初始化后，diag@1.0x 为 3.2621、Muon@0.9x 为 3.2771；本次把 LR 反过来仍得到相同方向，因此消除了这组比较中最重要的 LR 替代解释。",
-            "",
-            "## 结论边界",
-            "",
-            "seed2026 的完整 2×2 表明，原 R1 中 diag 对 Muon 的优势不是由 10% 学习率差异制造的；把学习率反过来偏向 Muon 后，diag 仍然领先，而且 LR 主效应远小于方法主效应。三种子交叉单元的方向也完全一致。",
-            "",
-            "但论文中的最终三种子 factorial 主表还需要 formal R1 seeds2024/2025 的相同九项 W&B 导出，并用本地 manifest/summary 核对 runtime、source hash、resume_count 与完成状态。当前 wall-clock 只作运维描述，不进入性能结论。",
-        ]
-    )
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines = ["# Measured results", ""]
+    for label, table in (("summary", summary), ("aggregate", aggregate), ("effects", effects), ("quality", quality),):
+        lines.extend([f"## {label}", "", "```", table.to_string(index=False), "```", ""])
+    path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:

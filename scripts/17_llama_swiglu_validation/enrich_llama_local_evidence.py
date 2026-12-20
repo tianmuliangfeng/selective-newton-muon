@@ -261,54 +261,6 @@ def main() -> None:
         ]
     cross = pd.DataFrame(cross_rows)
 
-    full = enriched.set_index("method").loc["newton_full"]
-    none = enriched.set_index("method").loc["down_none"]
-    diag = enriched.set_index("method").loc["down_diag"]
-    muon = enriched.set_index("method").loc["muon"]
-    adamw = enriched.set_index("method").loc["adamw"]
-    full_none_peak = full["peak_allocated_mib"] - none["peak_allocated_mib"]
-    diag_none_peak = diag["peak_allocated_mib"] - none["peak_allocated_mib"]
-    full_none_step_pct = 100.0 * (full["step_avg_ms_diagnostic"] - none["step_avg_ms_diagnostic"]) / none["step_avg_ms_diagnostic"]
-    diag_none_step_pct = 100.0 * (diag["step_avg_ms_diagnostic"] - none["step_avg_ms_diagnostic"]) / none["step_avg_ms_diagnostic"]
-    report = f"""# LLaMA / SwiGLU seed2026 综合证据审计（2026-07-21）
-
-## 结论状态
-
-- 本地 batch、5 个 summary、批次 CSV 与 W&B 曲线完全对账；批次状态 completed，5/5 方法成功并上传 W&B。
-- 五种方法均为 6200 step / 3,250,585,600 token；初始化哈希、数据指纹、运行时、训练脚本和公共配置一致。
-- 所有方法 resume_count=0，内部 timing_comparable=true。质量与显存证据可用；长跑计时可作诊断，但不替代隔离重复的正式性能实验。
-
-## 质量结论
-
-- down_none 终点最好（{none['final_val_loss']:.6f}），其后为 newton_full（{full['final_val_loss']:.6f}）、Muon（{muon['final_val_loss']:.6f}）、down_diag（{diag['final_val_loss']:.6f}）。四者最大终点差仅 {diag['final_val_loss']-none['final_val_loss']:.6f}。
-- AdamW 已包含在 seed2026，终点为 {adamw['final_val_loss']:.6f}；它比 down_none 高 {adamw['final_val_loss']-none['final_val_loss']:.6f}。这是当前 AdamW 配方的结果，矩阵 LR 与其他方法不同。
-- R1 中 diag-none 终点差为 -0.005000；LLaMA 中为 +0.001357，方向反转。该架构交互是重要现象，但必须通过 seeds2024/2025 判断是否超过种子噪声。
-
-## 显存与状态
-
-| 方法 | Peak MiB | Optimizer state MiB（含 K） | K-state MiB | Activation-stat MiB | Workspace MiB |
-|---|---:|---:|---:|---:|---:|
-| down_none | {none['peak_allocated_mib']:.3f} | {none['optimizer_state_mib_including_k']:.3f} | {none['k_state_mib']:.4f} | {none['activation_stat_mib']:.3f} | {none['preconditioner_workspace_mib']:.3f} |
-| down_diag | {diag['peak_allocated_mib']:.3f} | {diag['optimizer_state_mib_including_k']:.3f} | {diag['k_state_mib']:.4f} | {diag['activation_stat_mib']:.3f} | {diag['preconditioner_workspace_mib']:.3f} |
-| newton_full | {full['peak_allocated_mib']:.3f} | {full['optimizer_state_mib_including_k']:.3f} | {full['k_state_mib']:.4f} | {full['activation_stat_mib']:.3f} | {full['preconditioner_workspace_mib']:.3f} |
-| Muon | {muon['peak_allocated_mib']:.3f} | {muon['optimizer_state_mib_including_k']:.3f} | {muon['k_state_mib']:.4f} | {muon['activation_stat_mib']:.3f} | {muon['preconditioner_workspace_mib']:.3f} |
-| AdamW | {adamw['peak_allocated_mib']:.3f} | {adamw['optimizer_state_mib_including_k']:.3f} | {adamw['k_state_mib']:.4f} | {adamw['activation_stat_mib']:.3f} | {adamw['preconditioner_workspace_mib']:.3f} |
-
-- full 比 none 多 {full_none_peak:.3f} MiB 峰值显存（{100*full_none_peak/full['peak_allocated_mib']:.2f}% 的 full 峰值），而终点只差 {full['final_val_loss']-none['final_val_loss']:+.6f}。
-- diag 比 none 只多 {diag_none_peak:.3f} MiB 峰值显存；二者基本是同一显存档位。
-- full 相对 none 的约 597 MiB 峰值差，不只来自 384 MiB K-state，还包括约 192 MiB activation statistics、16 MiB scratch 和 6 MiB workspace。不要把 K-state 节省比例直接等同于总峰值显存节省比例。
-
-## 诊断性计时
-
-- down_diag 与 down_none 几乎完全相同：{diag['step_avg_ms_diagnostic']:.3f} vs {none['step_avg_ms_diagnostic']:.3f} ms/step，差 {diag_none_step_pct:+.4f}%。
-- newton_full 为 {full['step_avg_ms_diagnostic']:.3f} ms/step，比 none 慢 {full_none_step_pct:.2f}%；Muon 为 {muon['step_avg_ms_diagnostic']:.3f}，AdamW 为 {adamw['step_avg_ms_diagnostic']:.3f}。
-- 这些 run 无恢复且同一 H100，足以说明 dense-full 存在明显计算开销、diag 本身没有表现出相对 none 的额外开销；正式百分比仍交给 R1-PERF 重复实验。
-
-## 下一步决策
-
-先补 LLaMA/SwiGLU seeds2024、2025，并保持五方法完整集合。理由不是为了证明 down_none 已经获胜，而是确认 R1→LLaMA 的 diag/none 方向反转是否真实。完成三 seed 后再决定 1B/300M；现在直接扩模型会把“架构效应”和“种子噪声”混在一起。
-"""
-
     audit_frame = pd.DataFrame(audit)
     sources_frame = pd.DataFrame(sources)
     enriched.to_csv(analysis / "llama_run_summary_enriched.csv", index=False)
@@ -317,7 +269,6 @@ def main() -> None:
     sources_frame.to_csv(analysis / "local_source_manifest.csv", index=False, quoting=csv.QUOTE_MINIMAL)
     if not cross.empty:
         cross.to_csv(analysis / "cross_architecture_diag_none.csv", index=False)
-    (analysis / "LLAMA_SWIGLU_COMBINED_ANALYSIS_20260721.md").write_text(report, encoding="utf-8")
     failures = audit_frame[audit_frame["status"] == "FAIL"]
     combined_manifest = {
         "status": "PASS" if failures.empty else "FAIL",

@@ -24,13 +24,6 @@ EX49_SPEC = importlib.util.spec_from_file_location(
 assert EX49_SPEC and EX49_SPEC.loader
 EX49_SUITE = importlib.util.module_from_spec(EX49_SPEC)
 EX49_SPEC.loader.exec_module(EX49_SUITE)
-MATERIALIZER_SPEC = importlib.util.spec_from_file_location(
-    "ex55_accepted_input_materializer",
-    HERE / "materialize_accepted_inputs.py",
-)
-assert MATERIALIZER_SPEC and MATERIALIZER_SPEC.loader
-MATERIALIZER = importlib.util.module_from_spec(MATERIALIZER_SPEC)
-MATERIALIZER_SPEC.loader.exec_module(MATERIALIZER)
 
 
 class FreshSeedSuiteTests(unittest.TestCase):
@@ -44,16 +37,20 @@ class FreshSeedSuiteTests(unittest.TestCase):
         self.assertEqual(contract["protocol"]["repaired_panel_seeds"], [2024, 2025, 2027])
         self.assertEqual(contract["worker_method_labels"], {"moonlight": "moonlight_muon"})
 
-    def test_packaged_accepted_inputs_restore_byte_exact_hashes(self) -> None:
-        with tempfile.TemporaryDirectory() as raw:
-            output = Path(raw) / "materialized"
-            manifest = MATERIALIZER.materialize(HERE / "accepted_inputs_encoded", output)
-            self.assertTrue(manifest["passed"])
-            self.assertEqual(len(manifest["files"]), 4)
-            for name, spec in MATERIALIZER.PAYLOADS.items():
-                payload = (output / name).read_bytes()
-                self.assertEqual(len(payload), spec["bytes"])
-                self.assertEqual(SUITE.sha256_file(output / name), spec["sha256"])
+    def test_packaged_inputs_and_source_bindings(self) -> None:
+        contract = SUITE.read_json(HERE / "ex55_contract.json")
+        SUITE.verify_source_bindings(HERE.parents[1], contract)
+        inputs = HERE / "accepted_inputs"
+        hashes = {
+            path.stem + "_sha256": SUITE.sha256_file(path)
+            for path in inputs.iterdir() if path.is_file()
+        }
+        self.assertEqual(hashes, contract["accepted_inputs"])
+        for filename in ("mousse_selection.json", "malt_selection.json"):
+            self.assertNotIn("pilot_manifest", SUITE.read_json(inputs / filename))
+        SUITE.audit_extended_selection(inputs / "extended_selection.csv")
+        SUITE.audit_mousse_selection(inputs / "mousse_selection.json")
+        SUITE.audit_malt_winner_selection(inputs / "malt_selection.json")
 
     def test_manifest_match_accepts_local_valid_and_rejects_missing_checkpoint(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -140,15 +137,26 @@ class FreshSeedSuiteTests(unittest.TestCase):
                 "source_audit": source_audit, "source_manifests": source_records,
                 "data_inventory": {"path": "/old/inventory.json", "sha256": SUITE.sha256_file(inventory)},
             }) + "\n", encoding="utf-8")
-            selection = root / "run/accepted_inputs/malt_selection.json"
-            selection.parent.mkdir(parents=True)
-            selection.write_text(json.dumps({
-                "status": "selected", "pilot_manifest": str(pilot),
-                "pilot_manifest_sha256": SUITE.sha256_file(pilot),
-            }) + "\n", encoding="utf-8")
+            selection = HERE / "accepted_inputs/malt_selection.json"
+            local = root / "accepted_pilot/pilot_selection_verified.json"
+            certificate = SUITE.read_json(selection)
+            certificate["pilot_manifest"] = str(pilot)
+            certificate["pilot_manifest_sha256"] = SUITE.sha256_file(pilot)
             with mock.patch.object(SUITE, "prepare_accepted_inputs", return_value={"malt_selection": selection}):
+                args.malt_pilot_selection = None
+                with self.assertRaisesRegex(RuntimeError, "EX55_MALT_PILOT_SELECTION"):
+                    SUITE.prepare_self_contained_malt_selection(args, inventory)
+                args.malt_pilot_selection = local
+                certificate["selections"]["malt"]["selected_matrix_lr"] = 0.001
+                SUITE.write_json(local, certificate)
+                with self.assertRaisesRegex(RuntimeError, "MALT/MALTER selection failed"):
+                    SUITE.prepare_self_contained_malt_selection(args, inventory)
+                certificate["selections"]["malt"]["selected_matrix_lr"] = 0.0125
+                SUITE.write_json(local, certificate)
                 derived = SUITE.prepare_self_contained_malt_selection(args, inventory)
                 self.assertTrue(SUITE.audit_malt_selection_lineage(derived, inventory)["passed"])
+                local.unlink()
+                args.malt_pilot_selection = None
                 for path in source_root.iterdir():
                     path.unlink()
                 pilot.unlink()
@@ -430,15 +438,7 @@ class FreshSeedSuiteTests(unittest.TestCase):
             }), encoding="utf-8")
             self.assertTrue(SUITE.audit_mousse_selection(mousse)["passed"])
             malt = root / "malt.json"
-            malt.write_text(json.dumps({
-                "status": "selected", "protocol": "malt_r1_focused_grid_selection_v4",
-                "seed": 2026, "pilot_steps": 1000, "formal_allowed": True,
-                "required_formal_methods": ["malt", "malter_eq17"],
-                "selected_methods": {
-                    "malt": {"cell_id": "malt_lr0125"},
-                    "malter_eq17": {"cell_id": "malter_eq17_lr015"},
-                },
-            }), encoding="utf-8")
+            malt.write_bytes((HERE / "accepted_inputs/malt_selection.json").read_bytes())
             self.assertTrue(SUITE.audit_malt_winner_selection(malt)["passed"])
             payload = json.loads(malt.read_text(encoding="utf-8"))
             payload["selected_methods"]["malt"]["cell_id"] = "malt_lr0160"
@@ -558,8 +558,8 @@ class FreshSeedSuiteTests(unittest.TestCase):
         self.assertIn("preflight|pilot|formal|verify|resume|all", wrapper)
         self.assertIn('CONTROLLER_STAGE="all"', wrapper)
         self.assertIn("EX55_GPUS:-1", wrapper)
-        self.assertIn("55_r1_fresh_seed_baseline_fairness/accepted_inputs_encoded", wrapper)
-        self.assertIn("materialize_accepted_inputs.py", wrapper)
+        self.assertIn("55_r1_fresh_seed_baseline_fairness/accepted_inputs", wrapper)
+        self.assertIn("EX55_MALT_PILOT_SELECTION", wrapper)
         self.assertIn("initial_validation_evidence", wrapper)
         self.assertIn("FORMAL_METRICS_TAIL5_LINEAGE = True", wrapper)
 

@@ -736,13 +736,6 @@ def main() -> None:
             )
             for variant in ("anchor_full", "anchor_muon", "all_none", "all_diag")
         },
-        "additional_wikitext_seeds_needed": False,
-        "additional_wikitext_depth_masks_needed": False,
-        "recommended_next_depth_extension": (
-            "R1 seed2026 early/center/late/edge x none/diag screen after "
-            "layer-routing equivalence audit; add seeds2024/2025 only for the "
-            "preregistered edge/center confirmation if the screen transfers"
-        ),
         "claim_boundary": (
             "The experiment identifies a replicated depth-amplitude pattern for "
             "mlp.c_proj in local 12-layer GPT. It does not establish a universal "

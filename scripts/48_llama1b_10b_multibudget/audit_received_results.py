@@ -982,58 +982,10 @@ def report_markdown(
     handoff: dict[str, Any],
     audit_passed: bool,
 ) -> str:
-    mean = {(row["budget_id"], row["method"]): row for row in summaries}
-    contrast = {(row["budget_id"], row["contrast"]): row for row in contrasts}
-    lines = [
-        "# 实验 48 本地独立验收（2026-08-12）",
-        "",
-        f"小型归档与统计链验收：**{'passed' if audit_passed else 'failed'}**。冻结分类独立重算：`{classification}`。",
-        "",
-        "## 三 seed 平均验证损失",
-        "",
-        "| token 预算 | token/parameter | down_none | down_diag | newton_full | muon |",
-        "|---|---:|---:|---:|---:|---:|",
-    ]
-    for budget in BUDGETS:
-        lines.append(
-            f"| {budget} | {float(mean[(budget, 'muon')]['tokens_per_parameter']):.4f} | "
-            f"{float(mean[(budget, 'down_none')]['final_val_loss_mean']):.6f} | "
-            f"{float(mean[(budget, 'down_diag')]['final_val_loss_mean']):.6f} | "
-            f"{float(mean[(budget, 'newton_full')]['final_val_loss_mean']):.6f} | "
-            f"{float(mean[(budget, 'muon')]['final_val_loss_mean']):.6f} |"
-        )
-    lines.extend(
-        [
-            "",
-            "## 关键结论",
-            "",
-            "- Muon 在 3 个预算、3 个 seed、3 个 Newton-family 对手的全部 27 个配对终点上 loss 更低。",
-            (
-                "- 到约 10B token 时，`down_none - muon`、`down_diag - muon`、`newton_full - muon` 的平均差分别为 "
-                f"{float(contrast[('tokens_approximately_10b', 'down_none-minus-muon')]['mean_difference']):+.6f}、"
-                f"{float(contrast[('tokens_approximately_10b', 'down_diag-minus-muon')]['mean_difference']):+.6f}、"
-                f"{float(contrast[('tokens_approximately_10b', 'newton_full-minus-muon')]['mean_difference']):+.6f}。"
-            ),
-            "- 随 token 增长，Newton-family 与 Muon 的差距整体收窄，但没有翻转；长训练不支持“LLaMA-1B 先前结果主要只是训练不足”的解释。",
-            "- `down_none` 在全部 9 个 seed×预算配对中优于 `newton_full`，但其平均优势从 3.25B 的 0.001919 缩小到 10B 的 0.000919。",
-            "- 10B 时 `down_none` 与 `down_diag` 的均值只差 0.000327，方向也在 seed 间混合，应视为实践等价，不应声称 none 稳定优于 diag。",
-            "- 3.25B 的 normalized AUC 排名与最终 loss 不一致；这是因为 AUC 包含共享早期轨迹且终点 cooldown 改变后期排序。正式结论应以预注册终点 loss 为主，tail-5 为稳健性旁证。",
-            "",
-            "## W&B 与 checkpoint 边界",
-            "",
-            f"- 归档中有 {wandb['archive_uploaded_receipt_count']}/36 条上传成功凭证；本次收到的 UI 导出覆盖 {wandb['received_run_coverage']}/{wandb['formal_run_count']} 条 run。",
-            f"- 收到的 {wandb['received_run_coverage']} 条 run 的 {len(wandb['received_export_metrics'])} 类指标共 {wandb['trajectory_expected_value_count']:,} 个轨迹值，与正式 metrics.csv 逐点一致：`{wandb['all_received_trajectory_values_match_formal_metrics']}`（缺失/额外/数值不符均为 0）。",
-            f"- 小型归档记录了 {handoff['checkpoint_certificate_count']} 个 checkpoint 证书，总逻辑大小约 {handoff['checkpoint_certificate_total_bytes'] / 1e9:.1f} GB；真实 checkpoint 未包含在 ZIP 中。",
-            f"- 远程 `verify --full-checkpoint-hash` JSON 回执已经独立核验并保存：`{handoff['remote_full_checkpoint_rehash_receipt_passed']}`；"
-            f"共 {len(handoff['remote_full_checkpoint_rehash_receipts'])} 份回执，JSON 自身声明、全部布尔检查和 sidecar SHA-256 均通过。",
-            "",
-            "## 论文解释边界",
-            "",
-            "实验 48 是同一 LLaMA-1B 架构内的训练阶段确认，不是架构因果实验，也不解释 refresh harm 的来源。它最直接支持的是：在约 3.2、6.9、9.9 tokens/parameter 的范围内，Muon 的质量优势持续存在；选择性 K 路由相对 full Newton 有较小但一致的终点收益与明显状态节省。",
-            "",
-        ]
-    )
-    return "\n".join(lines)
+    import json
+
+    results = {"classification": classification, "summaries": summaries, "contrasts": contrasts, "wandb": wandb, "handoff": handoff, "audit_passed": audit_passed}
+    return "# Analysis results\n\n```json\n" + json.dumps(results, indent=2, default=str) + "\n```\n"
 
 
 def main() -> int:

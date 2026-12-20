@@ -48,8 +48,8 @@ def ensure_data(dataset: str, dry_run: bool) -> bool:
         )
     else:
         print(
-            "Prepare data first, for example from the stable repo: "
-            f"python data/openwebtext_gpt2/prepare.py --output-dir data/{dataset} "
+            "From the repository root, run "
+            f"python scripts/04_dataset_generalization/prepare_openwebtext_gpt2.py --output-dir backends/nanogpt/data/{dataset} "
             "--max-train-tokens 50000000 --max-val-tokens 1000000 --val-fraction 0.01 --force"
         )
     return dry_run

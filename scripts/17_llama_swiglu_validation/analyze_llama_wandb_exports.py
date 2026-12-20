@@ -128,69 +128,9 @@ def write_report(
     quality: pd.DataFrame,
     targets: pd.DataFrame,
 ) -> None:
-    s = summary.set_index("method")
-    p = pairs.set_index("comparison")
-    counts = quality["status"].value_counts().to_dict()
-    all_common = float(summary["final_val_loss"].max())
-    core_common = float(summary[summary["method"].isin(CORE_METHODS)]["final_val_loss"].max())
-    target_33 = targets[np.isclose(targets["target_val_loss"], 3.3)].set_index("method")
-    lines = [
-        "# LLaMA / SwiGLU seed-2026 W&B 分析（2026-07-21）",
-        "",
-        "## 证据状态",
-        "",
-        "- 5 个方法与 7 个曲线指标均齐全，所有运行到达 6200 step / 3,250,585,600 token。",
-        f"- 五个方法的初始验证损失完全一致：{s.iloc[0]['initial_val_loss']:.9f}。",
-        f"- 数据质量检查：PASS {counts.get('PASS', 0)}，WARN {counts.get('WARN', 0)}，FAIL {counts.get('FAIL', 0)}。",
-        "- `quality_usable=true`；W&B 面板未包含 summary 标量，因此 `memory_usable` 与 `timing_usable` 暂不成立。",
-        "",
-        "## 终点与全程质量",
-        "",
-        "| 方法 | Final val | Tail-5 mean | 标准化 AUC | Final train | 3.3 首次离散 step |",
-        "|---|---:|---:|---:|---:|---:|",
-    ]
-    for method in summary.sort_values("final_val_loss")["method"]:
-        row = s.loc[method]
-        crossing = target_33.loc[method]
-        step_text = str(int(crossing["first_discrete_step"])) if crossing["reached"] else "未达到"
-        lines.append(
-            f"| {method} | {row['final_val_loss']:.6f} | {row['tail5_val_loss_mean']:.6f} | "
-            f"{row['normalized_val_auc']:.6f} | {row['final_train_loss_step']:.6f} | {step_text} |"
-        )
-    lines.extend(
-        [
-            "",
-            "## 主要结论",
-            "",
-            f"1. **受控的三个 Newton 变体在单 seed 下实质持平。** 终点排序为 "
-            f"down_none {s.loc['down_none','final_val_loss']:.6f}、newton_full "
-            f"{s.loc['newton_full','final_val_loss']:.6f}、down_diag "
-            f"{s.loc['down_diag','final_val_loss']:.6f}；diag 相对 none 高 "
-            f"{p.loc['down_diag_minus_down_none','final_val_loss_delta_left_minus_right']:.6f}，差值远小于单 seed 可支持的稳定优势量级。",
-            f"2. **R1 中的 diag 小优势没有在 LLaMA/SwiGLU 上复现。** 本 seed 里 none 略优，说明 down-proj 的 K 表示收益具有架构依赖性；当前证据不支持“diag 普遍优于 none/full”。",
-            f"3. **Muon 与 Newton 三变体也几乎重合。** Muon 终点 {s.loc['muon','final_val_loss']:.6f}；"
-            f"相对 full 的差仅 {p.loc['newton_full_minus_muon','final_val_loss_delta_left_minus_right']:.6f}，"
-            "需要多 seed 才能判断是否存在可重复差异。",
-            f"4. **当前 AdamW 配方明显落后。** 终点 {s.loc['adamw','final_val_loss']:.6f}，"
-            f"比最优 down_none 高 {s.loc['adamw','final_val_loss']-s.loc['down_none','final_val_loss']:.6f}。"
-            "但 AdamW 的矩阵学习率是独立配方（0.000576 vs 0.01），因此只能表述为“当前配方比较”，不能推广为 AdamW 本身必然更差。",
-            f"5. 全方法共同可达目标为 {all_common:.6f}；非 AdamW 四方法共同可达目标为 {core_common:.6f}。"
-            "同-loss 的离散 step/Token 是本批主要效率证据；线性插值仅作辅助，因为验证间隔为 100 step。",
-            "",
-            "## 性能与显存边界",
-            "",
-            "- W&B 中的累计训练时间和 step_avg_ms 仅保存为描述性数据，不作为正式性能实验结论。",
-            "- 从代码/预检可知理论 K-state：none 162.0000 MiB、diag 162.1875 MiB、full 546.0000 MiB；"
-            "但实际峰值显存、优化器状态、恢复次数仍需本地 `llama_swiglu_summary.csv` / `summary.json` 复核。",
-            "",
-            "## 下一步",
-            "",
-            "- 至少补 seed 2024、2025 的 muon/newton_full/down_none/down_diag；若 AdamW 是论文主表基线，也同步补 AdamW。",
-            "- 多 seed 主检验使用配对的 final、tail-5、AUC、steps/tokens-to-loss；不要用本批 wall-clock 做主张。",
-            "- 在看到多 seed 前，把“none 略优”视为现象而不是结论，把“diag 优势未迁移”视为当前最可靠的方向性结果。",
-            "",
-        ]
-    )
+    lines = ["# Measured results", ""]
+    for label, table in (("summary", summary), ("pairs", pairs), ("quality", quality), ("targets", targets),):
+        lines.extend([f"## {label}", "", "```", table.to_string(index=False), "```", ""])
     path.write_text("\n".join(lines), encoding="utf-8")
 
 

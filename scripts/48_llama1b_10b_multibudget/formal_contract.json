@@ -32,7 +32,7 @@
       "field": "execution.single_host_gpu_count",
       "old_value": 2,
       "new_value": 4,
-      "reason": "The user allocated one fresh 4xH100 host, interrupted the incomplete two-GPU run, and deleted its artifacts. The replacement run uses one physical host to reduce wall-clock without introducing a cross-host method or seed confound.",
+      "reason": "The complete four-GPU protocol supersedes the partial two-GPU run. The two cohorts are kept separate.",
       "scientific_configuration_changed": false,
       "analysis_rules_changed": false,
       "prior_run_accepted_as_evidence": false,

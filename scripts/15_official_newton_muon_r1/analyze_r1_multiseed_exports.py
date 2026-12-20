@@ -372,56 +372,6 @@ def main() -> None:
     factorial_cells_frame.to_csv(out / "r1_three_seed_factorial_cells.csv", index=False)
     effect_frame.to_csv(out / "r1_three_seed_factorial_effects.csv", index=False)
 
-    by_method = aggregate.set_index("method")
-    pair_index = paired.set_index(["comparison", "seed"])
-    effect_mean = effect_frame[effect_frame.seed == "aggregate_mean"].iloc[0]
-    effect_sd = effect_frame[effect_frame.seed == "aggregate_sd"].iloc[0]
-    report = f"""# R1 三种子正式实验与完整学习率 factorial 分析（2026-07-21）
-
-## 证据状态
-
-- 新导出的 9 个 W&B 指标覆盖 seed2024/2025 × 4 方法，共 8 个正式 run。
-- 与已审计 seed2026 合并后，正式 R1 为 3 seeds × 4 methods = 12 个 run。
-- W&B 数据质量检查：PASS={int((q.status == 'PASS').sum())}，WARN={int((q.status == 'WARN').sum())}，FAIL=0。
-- 当前结论为 `PASS_WITH_CAVEATS`：CSV 不能证明本地 source/runtime fingerprint、`resume_count`、checkpoint 完整性，也不能单独证明 seed2025 diag 是 step0 clean retry。
-
-## 三种子正式 R1
-
-| 方法 | final mean | seed SD | tail-5 mean | normalized AUC | Peak MiB | K-state MiB |
-|---|---:|---:|---:|---:|---:|---:|
-| diag | {by_method.loc['diag','final_val_mean']:.6f} | {by_method.loc['diag','final_val_sd']:.6f} | {by_method.loc['diag','tail5_mean']:.6f} | {by_method.loc['diag','normalized_auc_mean']:.6f} | {by_method.loc['diag','peak_memory_mib']:.0f} | {by_method.loc['diag','k_state_mib']:.5f} |
-| block4 | {by_method.loc['block4','final_val_mean']:.6f} | {by_method.loc['block4','final_val_sd']:.6f} | {by_method.loc['block4','tail5_mean']:.6f} | {by_method.loc['block4','normalized_auc_mean']:.6f} | {by_method.loc['block4','peak_memory_mib']:.0f} | {by_method.loc['block4','k_state_mib']:.0f} |
-| none | {by_method.loc['none','final_val_mean']:.6f} | {by_method.loc['none','final_val_sd']:.6f} | {by_method.loc['none','tail5_mean']:.6f} | {by_method.loc['none','normalized_auc_mean']:.6f} | {by_method.loc['none','peak_memory_mib']:.0f} | {by_method.loc['none','k_state_mib']:.0f} |
-| Muon | {by_method.loc['muon','final_val_mean']:.6f} | {by_method.loc['muon','final_val_sd']:.6f} | {by_method.loc['muon','tail5_mean']:.6f} | {by_method.loc['muon','normalized_auc_mean']:.6f} | {by_method.loc['muon','peak_memory_mib']:.0f} | {by_method.loc['muon','k_state_mib']:.0f} |
-
-三 seed 配对 final 差：
-
-- diag − block4：{pair_index.loc[('diag_minus_block4','aggregate_mean'),'final_delta']:.6f} ± {pair_index.loc[('diag_minus_block4','aggregate_sd'),'final_delta']:.6f}。
-- diag − none：{pair_index.loc[('diag_minus_none','aggregate_mean'),'final_delta']:.6f} ± {pair_index.loc[('diag_minus_none','aggregate_sd'),'final_delta']:.6f}。
-- diag − Muon：{pair_index.loc[('diag_minus_muon','aggregate_mean'),'final_delta']:.6f} ± {pair_index.loc[('diag_minus_muon','aggregate_sd'),'final_delta']:.6f}。
-
-## 三种子完整 2×2：diag/Muon × 0.9x/1.0x LR
-
-- 方法主效应（diag − Muon）：{effect_mean['method_effect_diag_minus_muon']:.6f} ± {effect_sd['method_effect_diag_minus_muon']:.6f}。
-- LR 主效应（1.0x − 0.9x）：{effect_mean['lr_effect_high_minus_low']:.6f} ± {effect_sd['lr_effect_high_minus_low']:.6f}。
-- 方法×LR 交互：{effect_mean['interaction_difference_in_differences']:.6f} ± {effect_sd['interaction_difference_in_differences']:.6f}。
-- 方法主效应绝对值约为 LR 主效应绝对值的 {abs(effect_mean['method_effect_diag_minus_muon']) / max(abs(effect_mean['lr_effect_high_minus_low']), 1e-12):.1f} 倍。
-
-## 结论
-
-1. diag 与 block4 的三种子平均终点基本持平；现有证据支持“质量保持、状态更省”，不支持“diag 显著优于 block4”。
-2. diag 相对 none 的优势跨 seed 为同一方向，说明逐坐标尺度不是纯粹冗余；但效应量仍小，应结合 tail/AUC 和曲线支配性表述。
-3. diag 相对 Muon 的优势在完整 2×2 后仍远大于 10% LR 主效应，学习率混杂这一主要替代解释已经基本排除。
-4. block4 的完整 c_proj block covariance 没有显示出相对 diag 的稳定质量收益，却需要额外约 215.72 MiB K-state 和 864 MiB 实测峰值显存。
-5. wall-clock/step-time 不进入论文性能结论；这批 run 与其他 GPU 任务并发，且 W&B CSV 不包含完整节点隔离证据。
-
-## 投稿前剩余门禁
-
-- 收到并审计 seed2024/2025 的本地 formal manifests、summary、source/runtime/init hashes 和 checkpoint 完整性。
-- 明确核验 seed2025 diag 为从 step0 开始的 clean retry，且没有拼接旧曲线。
-- 将 12-run 正式 R1 与 6-run LR-cross 原始证据迁入 paper evidence 包后，再把本报告升级为 `READY_FOR_MAIN_TABLE`。
-"""
-    (out / "R1_MULTISEED_FACTORIAL_ANALYSIS_20260721.md").write_text(report, encoding="utf-8")
     manifest = {
         "created_at": "2026-07-21",
         "status": "PASS_WITH_CAVEATS",

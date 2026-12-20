@@ -35,7 +35,7 @@ ACTIVE_RUN_FILE="${EX57_ACTIVE_RUN_FILE:-${RESULT_ROOT}/LATEST_EX57_MOONLIGHT_RU
 PROTOCOL_TAG="moonlight_fair_parallel_ex19_exact_v4"
 PROTOCOL_MARKER_NAME=".ex57_launcher_protocol_v4"
 WANDB_MODE="${EX57_WANDB_MODE:-disabled}"
-WANDB_PROJECT="${EX57_WANDB_PROJECT:-anonymous-optimizer-artifact-ex57}"
+WANDB_PROJECT="${EX57_WANDB_PROJECT:-selective-newton-muon-ex57}"
 
 read -r -a GPUS <<< "${EX57_GPUS:-0 1 2}"
 if [[ "${#GPUS[@]}" -ne 3 || "${GPUS[0]}" != "0" || "${GPUS[1]}" != "1" || "${GPUS[2]}" != "2" ]]; then

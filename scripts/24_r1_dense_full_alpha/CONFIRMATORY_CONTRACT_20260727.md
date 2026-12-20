@@ -1,10 +1,6 @@
-# R1 dense-full alpha multi-seed confirmatory contract
+# Dense coupling grid
 
-This contract was frozen after the seed-2026 dense-full pilot and before
-inspecting any seed-2024/2025 dense-full-alpha result. The pilot's automatic
-seed-expansion gate did not pass. Seeds 2024 and 2025 are therefore a new,
-explicitly authorized confirmation and contradiction-resolution study, not a
-retroactive claim that the old gate passed.
+The seed-2026 pilot preceded the two confirmation seeds (2024 and 2025). Keep the pilot separate when assessing confirmation. The pilot did not pass its automatic expansion criterion.
 
 ## Runs and controls
 
@@ -62,9 +58,6 @@ Do not substitute one for the other in topology contrasts.
 - duplicate W&B run names are forbidden, while idempotent upload retry by the
   deterministic run id is allowed.
 
-## Parallel-host boundary
+## Timing
 
-The block-alpha confirmation may run concurrently on the other physical H100.
-Each process must expose exactly one distinct GPU. Quality-vs-step, diagnostics,
-and per-process state evidence remain usable. All timing and throughput fields
-from both concurrent families are ineligible for paper comparisons.
+Concurrent training prevents a controlled comparison of timing and throughput. Use the isolated repeats in Table 3.

@@ -1,196 +1,79 @@
-# Selective Newton-Muon
+# Allocating Curvature State in Newton–Muon
 
-Selective Newton-Muon is a model-agnostic optimizer research artifact for
-studying where Newton-style input preconditioning is useful inside
-Muon-family matrix updates. The method implementation is intentionally
-separated from the training backend: NanoGPT is included as one reference
-backend, while the optimizer code under `src/selective_newton_muon/` has no
-dependency on a particular transformer architecture.
+**Sixian Zeng** · Qiuzhen College, Tsinghua University · [BibTeX](#citation)
 
-This repository packages the retained experiment code, sanitized launchers,
-and an explicit catalog of implemented, analysis-only, and never-implemented
-plans in a publication-oriented layout. Training data, model checkpoints, W&B
-exports, and private machine paths are not part of the source release.
+[Code](src/selective_newton_muon/) · [Experiments](experiments/REPRODUCTION.md) · [Figures](experiments/figures/) · [Training](experiments/TRAINING.md)
 
-Newly authored code is released under the MIT license in [`LICENSE`](LICENSE).
-Third-party attributions and preserved license texts are listed in
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Where does Newton–Muon need to store correlations between input features? A feed-forward layer contracts a wide hidden representation back to the model dimension. Its input second moment, K, can account for much of the optimizer’s persistent state. In Modded GPT at 124M parameters, keeping just the diagonal at this projection cuts total K storage by 57% relative to the block-4 control, with similar validation loss.
 
-## Anonymous-review release
+Applying the same approximation everywhere changes the comparison. Global diagonal has lower loss than local diagonal in only one of ten paired Modded GPT runs across three sizes. On LLaMA-1B it beats all three local routes at every tested seed and budget, yet Muon still has lower loss in all nine matched comparisons. The repository includes the optimizer implementations, training protocols, measurements and offline analyses behind these results.
 
-This snapshot is prepared for double-blind review. The accompanying compact,
-self-validating evidence is in `core-results/`; the internal `full-archive`,
-raw W&B exports, checkpoints, and private Git history are intentionally absent.
+## Find a result
 
-During review, cite and share only the audited anonymous mirror:
-`https://anonymous.4open.science/r/optimizer-research-artifact-B032/`.
-Do not cite the identifiable origin repository in the manuscript.
-
-## Repository layout
-
-| Path | Purpose |
+| Paper | Code and evidence |
 |---|---|
-| `src/selective_newton_muon/` | Model-agnostic optimizer implementation. |
-| `backends/nanogpt/` | NanoGPT-compatible reference training backend. |
-| `scripts/` | Experiment controllers, workers, analyses, and tests grouped by experiment. |
-| `commands/<experiment>/` | Organized, parameterized launchers. |
-| `experiments/<experiment>/` | Reproduction metadata and experiment-specific instructions. |
-| `reproducibility/` | Guarded rerun, resume, and artifact-verification tools. |
-| `provenance/` | Sanitized migration records and hashes of private-era sources. |
-| `core-results/` | Compact, anonymized, self-validating reviewer evidence. |
-| `runs/` | Local result root; generated artifacts are ignored by version control. |
+| Section 3 · Allocating activation second moments | [Matrix optimizers and K representations](src/selective_newton_muon/optimizers.py), [GPT implementation](scripts/15_official_newton_muon_r1/r1_source_builder.py), [LLaMA trainer](scripts/17_llama_swiglu_validation/train_llama_swiglu.py) |
+| Section 4 · Experimental design | [Data, training and evaluation](experiments/TRAINING.md), [seed selection](scripts/55_r1_fresh_seed_baseline_fairness/) |
+| Section 5 · Table 2 and Figures 2–6 | [Seed-level losses](core-results/results/02_main_quality/), [module placement](scripts/53_r1_matched_diag_module_placement/), [paired comparisons](experiments/reproduce.py) |
+| Section 6 · Table 3 and Figure A5 | [Throughput, memory and capacity](core-results/results/05_systems/), [measurement protocols](experiments/REPRODUCTION.md#table-3--systems-measurements) |
+| Section 7 · Table 4 and Figures A6 and A11 | [Refresh replay and predictor tests](experiments/REPLAY.md), [replay measurements](core-results/results/04_mechanism/) |
+| Appendices A–H | [Quantitative figure index](experiments/figures/README.md), [allocation and sensitivity controls](core-results/results/03_robustness_and_controls/) |
 
-## Install the optimizer package
+## Reproduce the main comparisons
 
-```bash
-python -m pip install -e .
-```
-
-The training experiments use additional dependencies:
+Run these commands from the repository root with Python 3.10 or later. They use the standard library on CPU and work offline without checkpoints or training data.
 
 ```bash
-python -m pip install -e '.[experiments,test]'
+python experiments/verify.py
+python experiments/reproduce.py
+python experiments/replay.py
 ```
 
-Formal H100 experiments used a stricter frozen environment documented in
-[`docs/ENVIRONMENT_AND_DATA.md`](docs/ENVIRONMENT_AND_DATA.md).
+The first command checks the distributed data against their SHA-256 digests. The second prints a tab-separated table and ends with `Verified 67 results against Tables 2 and 3.` It computes losses, paired differences, confidence intervals and systems summaries from the [measurement files](core-results/). The [reference values](experiments/paper_values.tsv) are used only for comparison. The third command checks 48 replay observations and repeats the four confirmatory permutation tests.
 
-## Reproduction interface
+### Reading the GPT-124M results
 
-List all 59 registered experiment identifiers:
+| Method | Final validation loss ↓ | K state (MiB) | Peak memory (MiB) |
+|---|---:|---:|---:|
+| Muon | 3.277133 | 0 | 37,703 |
+| Local block-4 | 3.262100 | 378.000 | 39,168 |
+| Local diagonal | 3.261300 | 162.281 | 38,304 |
+| Local identity | 3.266833 | 162.000 | 38,304 |
+
+Losses are means over seeds 2024, 2025 and 2027 in Table 2A. Table 2B uses the earlier matched panel ending in seed 2026. Memory comes from the separate timing runs in Table 3A. The 57% reduction applies to persistent K storage. Peak allocation decreases by 864 MiB. Local identity retains curvature state at the other matrices.
+
+## Redraw the figures
 
 ```bash
-python reproducibility/reproduce.py list
+python -m pip install -r experiments/figures/requirements.txt
+python experiments/figures/plot.py --out outputs/figures
 ```
 
-Inspect one experiment and its source hashes:
+The [plotting script](experiments/figures/plot.py) produces 17 PNGs from the included numerical series and summaries. It simplifies the layout of some panels. Figure 1 is a schematic.
 
-```bash
-python reproducibility/reproduce.py inspect 48_llama1b_10b_multibudget
+## Training and evaluation
+
+The [training guide](experiments/TRAINING.md) walks through a four-method LLaMA-124M comparison on FineWeb, starting with the pinned upstream code and token shards. It includes a dry run, a numerical smoke test and a full training command. The reference setup uses Linux and an H100 with 80 GB of memory. Larger experiments have separate hardware and checkpoint requirements.
+
+## Licenses
+
+| Material | Terms |
+|---|---|
+| Original code | [MIT](LICENSE) |
+| Original measurements and numerical summaries | [CC BY 4.0](experiments/DATA-LICENSE.md) |
+| Third-party implementations, datasets and dependencies | [Upstream licenses and notices](THIRD_PARTY_NOTICES.md) |
+
+The paper and its illustrations are outside both grants.
+
+## Citation
+
+Please cite the manuscript using the BibTeX below or the [citation metadata](CITATION.cff).
+
+```bibtex
+@misc{zeng2026allocating,
+  title  = {Allocating Curvature State in {Newton–Muon}},
+  author = {Sixian Zeng},
+  year   = {2026},
+  note   = {Manuscript}
+}
 ```
-
-Build a fresh reproduction plan:
-
-```bash
-python reproducibility/reproduce.py reproduce 48_llama1b_10b_multibudget
-```
-
-Planning is read-only. Execution requires repeating the same request with
-`--execute --receipt <plan_sha256>`. This prevents an inspection command from
-silently starting a multi-GPU experiment.
-
-Verify an existing result without training:
-
-```bash
-python reproducibility/reproduce.py verify \
-  43_newton_muon_record28_275m \
-  --results-root /path/to/experiment-results \
-  --run-dir /path/to/experiment-results/43_newton_muon_record28_275m/RUN_ID
-```
-
-The common verifier checks JSON integrity and sealed source-snapshot hashes.
-It does not replace an experiment's native scientific validator. The precise
-distinction between `reproduce`, `resume`, `verify`, and `native-verify` is
-documented in [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
-
-## Portable command profile
-
-Public launchers no longer embed the original private host paths. When calling
-a launcher directly, the following variables select external resources:
-
-```bash
-export SNM_RESULTS_ROOT=/path/to/experiment-results
-export SNM_OFFICIAL_REPO=/path/to/Newton-Muon-official-r0
-export SNM_CONTROLLER_PYTHON=/path/to/controller-python
-export SNM_TRAINING_PYTHON=/path/to/frozen-training-python
-```
-
-Defaults are suitable for local inspection. GPU formal runs should always set
-the exact training interpreter and data locations explicitly.
-The guarded `reproduce.py` dispatcher intentionally ignores ambient `SNM_*`
-variables; pass each machine-specific value as `--env KEY=VALUE` so it is
-included in the signed plan receipt.
-
-## Reproducibility scope
-
-- 51 experiment directories contain runnable training or diagnostic code.
-- 3 directories are analysis-only.
-- 5 historical identifiers were planning placeholders and are explicitly
-  marked `planned_not_implemented`.
-- Later experiments provide sealed source snapshots and native resume/verify
-  paths. Earlier experiments retain command hashes and sanitized public
-  launchers, but cannot be
-  retroactively upgraded to bitwise replay if their original runtime or raw
-  artifacts were not preserved.
-- Experiment 29 includes its accepted three-seed formal analyzer; Experiment
-  49 includes the hash-bound MALT-family implementation and accepted-unit
-  resume/verification controller. Both retain public-path packaging lineage,
-  while their result payloads remain in the separate result packages.
-- Experiments 50–52 close the global-vs-selective diagonal control across
-  ModdedGPT 124M/275M/455M and LLaMA 124M/1B. Each has a portable launcher,
-  native verification, accepted-result anchors, and a W&B reconciliation;
-  concurrent timing remains excluded.
-- Experiments 53–57 add the representation-matched module-placement control,
-  a fresh-seed baseline-fairness panel, Moonlight scale/budget controls, and
-  the long-budget LLaMA-1B global-diagonal test. All five expose portable
-  launchers and native resume/verification modes; compact claims exclude timing.
-
-See the generated [experiment index](docs/EXPERIMENT_INDEX.md) for the status
-of every identifier.
-
-## Core results package
-
-The compact, reviewer-facing result payload is published separately as a
-directory named `core-results`. It is a deterministic view of accepted CSV,
-JSON, reports, and figure inputs; raw W&B exports, checkpoints, worker logs,
-and machine-specific paths are deliberately excluded. Experiment 29 has a
-16-file compact whitelist, including its input manifest. Its complete result
-ZIP and nine raw W&B exports are recorded in the machine-readable omission
-ledger at `provenance/omission_ledger.json` with frozen hashes and byte counts,
-so their deliberate exclusion
-cannot be confused with missing evidence.
-
-Build the current package from an accepted private results tree:
-
-```bash
-python reproducibility/build_core_results_package.py \
-  --selection reproducibility/core_results_selection.json \
-  --source-root results=<RESULTS_ROOT> \
-  --source-root source=. \
-  --output ../core-results \
-  --mode final
-```
-
-The output is relocatable. From inside the copied or unpacked directory, its
-full integrity and portability audit is self-contained:
-
-```bash
-python tools/validate_core_results_package.py .
-```
-
-During an empty-staging build, internal JSON, CSV, TSV, and SHA-256 sidecar
-references are re-signed leaf-first with separate source and packaged
-certificates. The build-end audit can also require the embedded experiment
-Catalog and accepted-result anchors to match the supplied public source tree.
-
-Experiment 48 is accepted. The final package binds its 12 formal units, 36
-endpoint certificates, native full-rehash receipt, generic verification,
-pilot/resume lineage, and independent analysis through four distinct hard-gate
-artifacts and accepted-result anchors. The final build remains fail-closed and
-must be rebuilt from an empty staging directory. See
-[`docs/CORE_RESULTS_PACKAGE.md`](docs/CORE_RESULTS_PACKAGE.md) for the evidence
-tiers and release gate.
-
-The final compact package also includes Experiments 50–52 and their joint
-111/111 metric reconciliation. Experiment 52's reused 1B W&B history stitches
-the screen and formal continuation, so accepted local formal CSVs and manifests
-remain the primary scientific record. Raw W&B exports are retained only in the
-restricted audit archive.
-
-The 2026-08-31 supplement adds Experiments 53–57. Raw W&B exports for
-Experiments 53 and 55 remain outside the compact package, while their compact
-reconciliation manifests are included. Experiments 54, 56, and 57 were
-accepted from checkpoint-free transport bundles with native verification
-receipts; the package preserves their accepted analyses, unit manifests,
-source-snapshot manifests, and independent review certificates. Timing is not
-used for any of these claims.

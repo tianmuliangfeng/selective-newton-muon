@@ -31,7 +31,7 @@ EX51_DATA_REPO_ROOT="${EX51_DATA_REPO_ROOT:-${EX51_OFFICIAL_REPO}/ex51_frozen50_
 EX51_RESULT_ROOT="${EX51_RESULT_ROOT:-${SNM_RESULTS_ROOT}/51_moddedgpt_global_diag_scale}"
 EX51_GPUS="${EX51_GPUS:-0 1}"
 EX51_WANDB_MODE="${EX51_WANDB_MODE:-disabled}"
-EX51_WANDB_PROJECT="${EX51_WANDB_PROJECT:-anonymous-optimizer-artifact-ex51}"
+EX51_WANDB_PROJECT="${EX51_WANDB_PROJECT:-selective-newton-muon-ex51}"
 EX51_RUN_DIR="${EX51_RUN_DIR:-${RUN_DIR:-${EX51_RESULT_ROOT}/$(date -u +%Y%m%dT%H%M%S+0000)}}"
 
 read -r -a GPU_ARGS <<< "${EX51_GPUS}"

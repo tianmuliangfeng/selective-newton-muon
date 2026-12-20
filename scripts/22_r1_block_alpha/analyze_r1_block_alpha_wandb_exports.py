@@ -260,71 +260,7 @@ def main() -> None:
 
     best_final = min(dense.values(), key=lambda row: float(row["final_val_loss"]))
     best_auc = min(dense.values(), key=lambda row: float(row["normalized_val_auc"]))
-    report = f"""# R1 block-alpha seed2026 pilot analysis
-
-## Decision
-
-**Do not expand this alpha sweep to seeds 2024/2025 under the predeclared rule.** Three gates pass,
-but the canonical Spearman association between alpha and final validation loss is `{rho:.3f}`, below
-the required `0.5`. The recorded verdict is `{verdict}`.
-
-The safe scientific conclusion is that, in this R1 regime, increasing off-diagonal covariance
-strength is **not monotonically beneficial**. The curve is shallow and U-shaped: alpha=0.25--0.50
-is numerically best, while full alpha=1 is worse. Because this is one seed and all differences are
-small, this is directional mechanism evidence, not evidence that alpha=0.50 is a general optimum.
-
-## Primary and secondary endpoints
-
-| Endpoint | Efficient diag (alpha=0) | Dense alpha=0 | alpha=.25 | alpha=.50 | alpha=.75 | Block4 (alpha=1) |
-|---|---:|---:|---:|---:|---:|---:|
-| Final val loss | {float(diag['final_val_loss']):.4f} | {float(dense0['final_val_loss']):.4f} | {float(dense['alpha0p25']['final_val_loss']):.4f} | {float(dense['alpha0p50']['final_val_loss']):.4f} | {float(dense['alpha0p75']['final_val_loss']):.4f} | {float(block4['final_val_loss']):.4f} |
-| Tail-5 val mean | {float(diag['tail5_val_loss_mean']):.5f} | {float(dense0['tail5_val_loss_mean']):.5f} | {float(dense['alpha0p25']['tail5_val_loss_mean']):.5f} | {float(dense['alpha0p50']['tail5_val_loss_mean']):.5f} | {float(dense['alpha0p75']['tail5_val_loss_mean']):.5f} | {float(block4['tail5_val_loss_mean']):.5f} |
-| Normalized val AUC | {float(diag['normalized_val_auc']):.6f} | {float(dense0['normalized_val_auc']):.6f} | {float(dense['alpha0p25']['normalized_val_auc']):.6f} | {float(dense['alpha0p50']['normalized_val_auc']):.6f} | {float(dense['alpha0p75']['normalized_val_auc']):.6f} | {float(block4['normalized_val_auc']):.6f} |
-
-- Best final endpoint among new cells: `{best_final['method']}` at `{float(best_final['final_val_loss']):.4f}`.
-- Best AUC among new cells: `{best_auc['method']}` at `{float(best_auc['normalized_val_auc']):.6f}`.
-- alpha=.50 vs efficient diag: final `{float(dense['alpha0p50']['final_val_loss']) - float(diag['final_val_loss']):+.4f}`, tail-5 `{float(dense['alpha0p50']['tail5_val_loss_mean']) - float(diag['tail5_val_loss_mean']):+.5f}`.
-- Full alpha=1 vs alpha=.50: final `{float(block4['final_val_loss']) - float(dense['alpha0p50']['final_val_loss']):+.4f}`, tail-5 `{float(block4['tail5_val_loss_mean']) - float(dense['alpha0p50']['tail5_val_loss_mean']):+.5f}`.
-
-## Predeclared gates
-
-| Gate | Observed | Pass |
-|---|---:|:---:|
-| abs(dense alpha=0 - efficient diag), final <= .001 | {abs(final_equiv):.5f} | yes |
-| abs(dense alpha=0 - efficient diag), tail-5 <= .001 | {abs(tail_equiv):.5f} | yes |
-| Spearman rho(alpha, final loss) >= .5 | {rho:.3f} | **no** |
-| Block4 not better than diag at final | block4-diag = {endpoint_delta:+.4f} | yes |
-
-The dense-only alpha=0 sensitivity gives rho `{dense_rho:.3f}` and reaches the same gate decision.
-
-## Memory interpretation
-
-Every newly swept alpha cell deliberately retains dense Block4 state: `378.000 MiB` K state,
-`996.475 MiB` optimizer state, and `39,168 MiB` peak allocation. Alpha itself therefore does not
-save memory. The useful engineering result is that dense alpha=0 reproduces efficient diag quality
-(final delta `{final_equiv:+.4f}`, tail-5 delta `{tail_equiv:+.5f}`), while efficient diag reduces
-K/optimizer state by `{float(dense0['k_state_mib']) - float(diag['k_state_mib']):.3f} MiB` and recorded
-peak allocation by `{float(dense0['peak_memory_mib']) - float(diag['peak_memory_mib']):.0f} MiB`.
-
-## Evidence quality and scope
-
-- All 9 expected metric families, all 4 new methods, and exact prescribed step grids passed checks.
-- W&B raw/MIN/MAX columns agree, all runs are seed 2026 with run stamp `20260722T070928+0000`, and
-  maximum learning rates are matched (`AdamW 0.004`, matrix `0.0004`).
-- The remote artifact path was supplied by the user but its local manifest was not available here;
-  conclusions are based on the complete W&B exports and the preserved matched R1 seed2026 snapshot.
-- Timing is ineligible because concurrent node training was declared. Quality-vs-step and
-  per-process memory remain eligible.
-- Do not describe alpha=.50 as a robust winner: its final advantage over efficient diag is only
-  `0.0010` in one seed, while alpha=.25 is nearly tied and is marginally better in AUC.
-
-## Recommended use
-
-Keep this as a compact seed2026 mechanism/appendix result: diagonalization is validated
-mathematically and is the better engineering implementation; full off-diagonal covariance provides
-no advantage here. Do not spend two more seeds on the present alpha grid. Revisit only if reviewers
-require it or a redesigned hypothesis introduces a stronger, predeclared mechanism test.
-"""
+    report = f"# Block coupling pilot\n\nSeed 2026. Classification: {verdict}\n"
     (output / "R1_BLOCK_ALPHA_ANALYSIS_20260723.md").write_text(report, encoding="utf-8")
     print(json.dumps({"output": str(output), "pilot_verdict": verdict, "rho": rho}, indent=2))
 

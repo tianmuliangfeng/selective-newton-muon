@@ -649,20 +649,6 @@ def classify(
         classification = "partial_non_cproj_support"
     else:
         classification = "inconclusive_within_margin"
-    next_step = {
-        "historical_allocation_reproduced": (
-            "stop new mechanism training and integrate the architecture-qualified result"
-        ),
-        "partial_non_cproj_support": (
-            "inspect simple effects; add no experiment unless the interaction changes the claim"
-        ),
-        "r1_allocation_diverges": (
-            "treat OWT/WikiText allocation as architecture-specific and avoid post-hoc sweeps"
-        ),
-        "inconclusive_within_margin": (
-            "combine with experiment 39, then decide whether two additional seeds are worth the claim"
-        ),
-    }[classification]
     return {
         "classification": classification,
         "material_interaction": material_interaction,
@@ -673,7 +659,6 @@ def classify(
         "cfc_beneficial": cfc_beneficial,
         "cproj_beneficial": cproj_beneficial,
         "cproj_harmful": cproj_harmful,
-        "next_step": next_step,
         "diag_in_factorial": False,
         "all_none_is_muon_baseline": False,
     }
@@ -737,10 +722,6 @@ Material interaction: {decision['material_interaction']}.
   attention K-state. The analysis applies a versioned erratum and verifies the
   corrected 108 + 54 + 216 MiB additive decomposition against every seed.
 - Concurrent timing is ineligible for paper efficiency claims.
-
-## Next step
-
-{decision['next_step']}.
 """
 
 

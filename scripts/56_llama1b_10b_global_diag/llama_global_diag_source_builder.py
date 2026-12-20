@@ -19,6 +19,16 @@ PARENT_SOURCE_SHA256 = {
         "043c758f3d5eb5d1abc9e1f9029a8d085a238cf169ef69ba86580014699dc401",
 }
 
+# The public release rewrites only portable path defaults in two parent
+# controllers.  Both accepted scientific hashes and public package hashes are
+# pinned so source derivation remains fail-closed in either tree.
+PUBLIC_PARENT_SOURCE_SHA256 = {
+    "scripts/17_llama_swiglu_validation/run_llama_swiglu_validation.py":
+        "bc9fd326017c2bf0efb747a9bef4f4f8d7d14886fda4ea285f3d9447a969f7b3",
+    "scripts/20_llama_swiglu_1b/run_llama_swiglu_1b.py":
+        "8ecb634b751017397bc9bd60f032fdd890b2d5c1a4462de7b697e1bdf97ef8c4",
+}
+
 
 @dataclass(frozen=True)
 class Sources:
@@ -36,10 +46,13 @@ def read_pinned(repo: Path, relative: str) -> str:
     path = repo / relative
     source = path.read_text(encoding="utf-8")
     observed = sha256_text(source)
-    expected = PARENT_SOURCE_SHA256[relative]
-    if observed != expected:
+    accepted = {PARENT_SOURCE_SHA256[relative]}
+    public = PUBLIC_PARENT_SOURCE_SHA256.get(relative)
+    if public is not None:
+        accepted.add(public)
+    if observed not in accepted:
         raise RuntimeError(
-            f"accepted parent source drift for {relative}: {observed} != {expected}"
+            f"accepted parent source drift for {relative}: {observed} not in {sorted(accepted)}"
         )
     return source
 

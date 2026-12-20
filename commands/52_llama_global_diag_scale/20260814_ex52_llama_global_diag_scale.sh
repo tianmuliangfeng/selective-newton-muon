@@ -30,7 +30,7 @@ EX52_DATA_DIR="${EX52_DATA_DIR:-${EX52_OFFICIAL_REPO}/data/fineweb10B_ex52_froze
 EX52_RESULT_ROOT="${EX52_RESULT_ROOT:-${SNM_RESULTS_ROOT}/52_llama_global_diag_scale}"
 EX52_GPUS="${EX52_GPUS:-0 1}"
 EX52_WANDB_MODE="${EX52_WANDB_MODE:-disabled}"
-EX52_WANDB_PROJECT="${EX52_WANDB_PROJECT:-anonymous-optimizer-artifact-ex52}"
+EX52_WANDB_PROJECT="${EX52_WANDB_PROJECT:-selective-newton-muon-ex52}"
 EX52_RUN_DIR="${EX52_RUN_DIR:-${RUN_DIR:-${EX52_RESULT_ROOT}/$(date -u +%Y%m%dT%H%M%S+0000)}}"
 read -r -a GPU_ARGS <<< "${EX52_GPUS}"
 if [[ "${#GPU_ARGS[@]}" -ne 2 ]]; then echo "EX52 requires exactly two GPU ids" >&2; exit 2; fi

@@ -27,10 +27,10 @@ EX55_OFFICIAL_REPO="${EX55_OFFICIAL_REPO:-${SNM_OFFICIAL_REPO}}"
 EX55_RESULT_ROOT="${EX55_RESULT_ROOT:-${SNM_RESULTS_ROOT}/55_r1_fresh_seed_baseline_fairness}"
 EX55_GPUS="${EX55_GPUS:-1}"
 EX55_WANDB_MODE="${EX55_WANDB_MODE:-disabled}"
-EX55_WANDB_PROJECT="${EX55_WANDB_PROJECT:-anonymous-optimizer-artifact-ex55}"
+EX55_WANDB_PROJECT="${EX55_WANDB_PROJECT:-selective-newton-muon-ex55}"
 EX55_RUN_DIR="${EX55_RUN_DIR:-${RUN_DIR:-${EX55_RESULT_ROOT}/$(date -u +%Y%m%dT%H%M%S+0000)}}"
 
-EX55_ENCODED_INPUT_ROOT="${EX55_REPO}/scripts/55_r1_fresh_seed_baseline_fairness/accepted_inputs_encoded"
+EX55_DEFAULT_INPUT_ROOT="${EX55_REPO}/scripts/55_r1_fresh_seed_baseline_fairness/accepted_inputs"
 
 read -r -a GPU_ARGS <<< "${EX55_GPUS}"
 if [[ "${#GPU_ARGS[@]}" -ne 1 ]] || [[ "${GPU_ARGS[0]}" != "1" ]]; then
@@ -48,17 +48,6 @@ if [[ ! -f "${EX55_OFFICIAL_REPO}/train_gpt_newton_muon_1.py" ]]; then
   exit 2
 fi
 
-EX55_DEFAULT_INPUT_ROOT="${EX55_RUN_DIR}/accepted_inputs"
-for local_name in historical_panel.csv extended_selection.csv mousse_selection.json malt_selection.json; do
-  if [[ ! -f "${EX55_DEFAULT_INPUT_ROOT}/${local_name}" ]]; then
-    EX55_DEFAULT_INPUT_ROOT="${EX55_RUN_DIR}/materialized_accepted_inputs"
-    "${EX55_CONTROLLER_PYTHON}" -B \
-      "${EX55_REPO}/scripts/55_r1_fresh_seed_baseline_fairness/materialize_accepted_inputs.py" \
-      --encoded-root "${EX55_ENCODED_INPUT_ROOT}" \
-      --output-root "${EX55_DEFAULT_INPUT_ROOT}"
-    break
-  fi
-done
 EX55_HISTORICAL_PANEL="${EX55_HISTORICAL_PANEL:-${EX55_DEFAULT_INPUT_ROOT}/historical_panel.csv}"
 EX55_EXTENDED_SELECTION="${EX55_EXTENDED_SELECTION:-${EX55_DEFAULT_INPUT_ROOT}/extended_selection.csv}"
 EX55_MOUSSE_SELECTION="${EX55_MOUSSE_SELECTION:-${EX55_DEFAULT_INPUT_ROOT}/mousse_selection.json}"
@@ -137,6 +126,9 @@ COMMAND=(
 )
 if [[ -n "${EX55_WANDB_ENTITY:-}" ]]; then
   COMMAND+=(--wandb-entity "${EX55_WANDB_ENTITY}")
+fi
+if [[ -n "${EX55_MALT_PILOT_SELECTION:-}" ]]; then
+  COMMAND+=(--malt-pilot-selection "${EX55_MALT_PILOT_SELECTION}")
 fi
 "${COMMAND[@]}"
 

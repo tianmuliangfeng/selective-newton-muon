@@ -29,7 +29,7 @@ DATA_DIR="${EX56_DATA_DIR:-${OFFICIAL_REPO}/data/fineweb10B}"
 RESULT_ROOT="${EX56_RESULT_ROOT:-${SNM_RESULTS_ROOT}/56_llama1b_10b_global_diag}"
 RUN_DIR="${EX56_RUN_DIR:-${RUN_DIR:-${RESULT_ROOT}/$(date -u +%Y%m%dT%H%M%S+0000)}}"
 WANDB_MODE="${EX56_WANDB_MODE:-disabled}"
-WANDB_PROJECT="${EX56_WANDB_PROJECT:-anonymous-optimizer-artifact-ex56}"
+WANDB_PROJECT="${EX56_WANDB_PROJECT:-selective-newton-muon-ex56}"
 read -r -a GPUS <<< "${EX56_GPUS:-3}"
 if [[ "${#GPUS[@]}" -ne 1 || "${GPUS[0]}" != "3" ]]; then
   echo "EX56 is frozen to physical GPU 3 on the four-GPU long-budget host" >&2

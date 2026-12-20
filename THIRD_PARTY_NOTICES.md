@@ -1,7 +1,6 @@
 # Third-party notices
 
-The repository-level MIT license in `LICENSE` covers the anonymous authors'
-contributions. It does not replace the licenses or attribution requirements of
+The repository-level MIT license in [LICENSE](LICENSE) covers Sixian Zeng’s original code. It does not replace the licenses or attribution requirements of
 the projects below. Upstream repositories and datasets are not included unless
 an affected path is explicitly identified.
 
@@ -33,7 +32,7 @@ remain with copies or substantial portions of the derived software.
 - Role: reference implementation, pinned training scaffold, Triton kernels,
   and FineWeb preparation provenance used by multiple experiment families.
   The upstream checkout itself is not included in this package and must be
-  obtained separately as described in `docs/ENVIRONMENT_AND_DATA.md`.
+  obtained separately as described in [the training guide](experiments/TRAINING.md).
 - License: MIT. The locally preserved upstream license is reproduced in
   `third_party/licenses/Newton-Muon-LICENSE`.
 
@@ -70,6 +69,12 @@ remain with copies or substantial portions of the derived software.
 The package does not vendor the complete NorMuon or Moonlight repositories.
 Their compact experiment-specific adaptations include packed-QKV handling and
 local Triton-kernel integration; the source URLs remain in the affected file.
+
+## Other sources
+
+- The [MALT and MALTER-Eq17 implementations](scripts/49_r1_malt_strong_baseline/PAPER_DERIVATION.md) derive from the public mathematical description. They are independent implementations.
+- The replay kernel in `scripts/mdp_refresh_streaming/pinned_ex37_runtime/` is covered by the Newton-Muon upstream notice above.
+- Data preparation uses [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb), [tokenized FineWeb10B](https://huggingface.co/datasets/kjj0/fineweb10B-gpt2), [OpenWebText](https://huggingface.co/datasets/Skylion007/openwebtext) and [WikiText](https://huggingface.co/datasets/Salesforce/wikitext). These corpora and the GPT-2 tokenizer are obtained separately and retain their respective terms.
 
 ## Dependencies and data
 

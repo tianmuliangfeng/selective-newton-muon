@@ -28,7 +28,7 @@ from global_diag_source_builder import (
 
 
 FAMILY = "50_r1_global_activation_diag"
-PROJECT = "anonymous-optimizer-artifact-ex50"
+PROJECT = "selective-newton-muon-ex50"
 RUN_PREFIX = "mainconf_r1_global_diag"
 SMOKE_PROTOCOL = "r1_global_activation_diag_exact_shape_pilot"
 FORMAL_PROTOCOL = "r1_global_activation_diag_formal"

@@ -33,24 +33,24 @@
   },
   "accepted_inputs": {
     "historical_panel_sha256": "6da83e28c832c145676128e761de4309f49b04fe48f845a411c23043c2a8c42a",
-    "extended_selection_sha256": "2b38133a27f1625c26174cea98a78568026d9a4e9b7eca12accb53e79228c80d",
-    "mousse_selection_sha256": "46a09b8053d20c0e8259c5d946be8d9ed60bc1c950fba677a74b8e563e4a2e3c",
-    "malt_selection_sha256": "591348aad2d19f36ca405abe2162d329dc89246bc41fc1fec3cb0581a28fe4ee"
+    "extended_selection_sha256": "cbc4788a6e111e8f85e35f1b99068957b7260f0980916fbef13d9cb91ceb52cb",
+    "mousse_selection_sha256": "9e0f5ea3079bcd607bfeeb4b9e18098b31a8f1133fe13fdcf59c2f5b56a73df8",
+    "malt_selection_sha256": "26dc33ccb3f578e65f5c8b9e60aee831f082bc0bd9e34286e103314c34cc9cf6"
   },
   "source_bindings": {
-    "scripts/15_official_newton_muon_r1/run_official_newton_muon_r1.py": "686128ef5a13a02538c270179f8d70197f5811968930e3efc6f978140da80367",
+    "scripts/15_official_newton_muon_r1/run_official_newton_muon_r1.py": "f8c1ae94196e38725930e907373d77fe11920440b600769c131b95fc608ab9e0",
     "scripts/15_official_newton_muon_r1/r1_source_builder.py": "73801dcb0d7f13b384cf49390bda2fa07d15516a85598038bc6d8e9907e4943c",
-    "scripts/19_r1_extended_baselines/run_r1_extended_baselines.py": "d63c00892485a4ecca0af9da3e935f1b35f4ec4ff05e824fdef9b16671787ab8",
+    "scripts/19_r1_extended_baselines/run_r1_extended_baselines.py": "32c1051468d8ada14088f700d3fac68d682e5724b4db9a698cd1e2b222238f4e",
     "scripts/19_r1_extended_baselines/extended_optimizers.py": "bf39d7e1b435ef737833046c564ce8770d858d1aa474c9d7f11a914057253655",
     "scripts/19_r1_extended_baselines/extended_source_builder.py": "53a2a25fe73b14f2ec6fc3d1af2afa469646a533bf052c6b8e44fdb8840ed718",
-    "scripts/45_r1_mousse_strong_baseline/run_r1_mousse.py": "17b66ea53aeabef279a109d4309f0c40ec94dfffc4138b09efd5b6959991cd5c",
+    "scripts/45_r1_mousse_strong_baseline/run_r1_mousse.py": "2d848728f03afdd7a45a972b357da33452ad2caf98933f64095dc46a672d8506",
     "scripts/45_r1_mousse_strong_baseline/mousse_optimizer.py": "ccc2300111847b942c471bf25a19370a8743e4be6f9c37266580972c0211c336",
     "scripts/45_r1_mousse_strong_baseline/mousse_source_builder.py": "f6b3568479b00bb6eb55524ce292ed5a5c948b030e3569dbd5f3f69f2f1b3036",
     "scripts/45_r1_mousse_strong_baseline/mousse_contract.json": "26b395b7008f73e747b87549ea7d6e2449716367a29879ba1e856b3cfaccd8dd",
-    "scripts/49_r1_malt_strong_baseline/run_r1_malt.py": "5f84eaee199fa4e763626c0adfe79f164eb2d5e6e62686c7c2ee662f03e5b835",
+    "scripts/49_r1_malt_strong_baseline/run_r1_malt.py": "2b6c993e34c00940b572557a0907e934c9e224ce1397b16b1ea4515fd4cf4ac8",
     "scripts/49_r1_malt_strong_baseline/malt_optimizer.py": "ace44ae3c4d5829bbce80c3d585d67c9debc4270518ea0f81647ac061e7d167f",
     "scripts/49_r1_malt_strong_baseline/malt_source_builder.py": "d010491cb3c98acc400aef648d34da65010c9897cc138f0705b298ddc42962da",
-    "scripts/49_r1_malt_strong_baseline/malt_contract.json": "6193acbf018d0ae42b7f27749ee73468413e99a51c73357774b639c20b4cb684"
+    "scripts/49_r1_malt_strong_baseline/malt_contract.json": "2d12da66444007ccae27355960effa8f4bcb969866b858dbf3f05f5b4572e847"
   },
   "execution_policy": {
     "physical_gpus": ["1"],

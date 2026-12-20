@@ -372,43 +372,10 @@ def audit_run(run_dir: Path, full_checkpoint_hash: bool) -> dict[str, Any]:
 def report_markdown(
     endpoint_rows: list[dict[str, Any]], contrast_rows: list[dict[str, Any]], classification: dict[str, Any]
 ) -> str:
-    means: dict[tuple[str, str], float] = {}
-    for budget in contract_global["analysis"]["primary_budgets"]:
-        for method in contract_global["grid"]["methods"]:
-            values = [
-                float(row["final_val_loss"])
-                for row in endpoint_rows
-                if row["budget_id"] == budget and row["method"] == method
-            ]
-            means[(budget, method)] = statistics.mean(values)
-    lines = [
-        "# 实验 48：LLaMA-1B 三预算长 token 正式分析",
-        "",
-        f"完整性状态：**passed**。冻结分类：`{classification['classification']}`。",
-        "",
-        "三个预算点均来自相同 peak-LR 语义和 1800-step cooldown 的独立分叉终点；它们不是同一最终轨迹上的普通中途 checkpoint。",
-        "",
-        "| budget | down_none | down_diag | newton_full | muon |",
-        "|---|---:|---:|---:|---:|",
-    ]
-    for budget in contract_global["analysis"]["primary_budgets"]:
-        lines.append(
-            "| "
-            + budget
-            + " | "
-            + " | ".join(f"{means[(budget, method)]:.6f}" for method in contract_global["grid"]["methods"])
-            + " |"
-        )
-    lines.extend(
-        [
-            "",
-            "解释边界：本实验检验同一 LLaMA-1B 架构内部的训练阶段效应；不能单独识别纯架构因果，也不解释 refresh harm 的来源。",
-            "",
-            "配对差异、逐 seed 终点、tail-5 和 normalized AUC 分别见 `paired_contrasts.csv` 与 `endpoint_results.csv`。",
-            "",
-        ]
-    )
-    return "\n".join(lines)
+    import json
+
+    results = {"endpoint_rows": endpoint_rows, "contrast_rows": contrast_rows, "classification": classification}
+    return "# Analysis results\n\n```json\n" + json.dumps(results, indent=2, default=str) + "\n```\n"
 
 
 def build(run_dir: Path) -> dict[str, Any]:

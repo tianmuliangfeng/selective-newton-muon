@@ -1767,7 +1767,7 @@ def main() -> None:
                 "muon_vs_newton_variants": (
                     "official method-specific recipe comparison, not shared-LR causality"
                 ),
-                "single_seed": "pilot evidence; expand seeds only after direction is established",
+                "single_seed": "single-seed pilot evidence",
             }
         ),
     }
