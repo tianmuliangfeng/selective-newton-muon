@@ -4,9 +4,9 @@
 
 [Code](src/selective_newton_muon/) · [Experiments](experiments/REPRODUCTION.md) · [Figures](experiments/figures/) · [Training](experiments/TRAINING.md)
 
-Where does Newton–Muon need to store correlations between input features? A feed-forward layer contracts a wide hidden representation back to the model dimension. Its input second moment, K, can account for much of the optimizer’s persistent state. In Modded GPT at 124M parameters, keeping just the diagonal at this projection cuts total K storage by 57% relative to the block-4 control, with similar validation loss.
+How much of the input second moment *K* does Newton–Muon need to store? The full matrix grows quadratically with input width, making feed-forward output projections especially costly. **Local Identity** skips preconditioning at these projections, while **Local Diagonal** keeps only the diagonal of *K* there. Both preserve Newton–Muon preconditioning elsewhere. **Global Diagonal** uses the diagonal approximation at every eligible matrix.
 
-Applying the same approximation everywhere changes the comparison. Global diagonal has lower loss than local diagonal in only one of ten paired Modded GPT runs across three sizes. On LLaMA-1B it beats all three local routes at every tested seed and budget, yet Muon still has lower loss in all nine matched comparisons. The repository includes the optimizer implementations, training protocols, measurements and offline analyses behind these results.
+In [Modded GPT-124M](#reading-the-gpt-124m-results), both local variants reduced persistent *K* storage by 57% and peak GPU memory by 2.2% relative to the four-block Newton–Muon control. In [LLaMA-1B](#llama-1b-memory-and-capacity), peak memory fell by 17.8% at a per-device batch size of 8 and by 8.6% at 32 relative to our full-*K* Newton–Muon control. Local Diagonal achieved lower mean validation loss than Global Diagonal at all three Modded GPT sizes. The order reversed at all three LLaMA-1B budgets, where Muon achieved lower loss than both diagonal variants in all nine seed–budget pairs.
 
 ## Find a result
 
@@ -33,14 +33,25 @@ The first command checks the distributed data against their SHA-256 digests. The
 
 ### Reading the GPT-124M results
 
-| Method | Final validation loss ↓ | K state (MiB) | Peak memory (MiB) |
+| Method | Final validation loss ↓ | K state (MiB) ↓ | Peak GPU memory (MiB) ↓ |
 |---|---:|---:|---:|
 | Muon | 3.277133 | 0 | 37,703 |
-| Local block-4 | 3.262100 | 378.000 | 39,168 |
-| Local diagonal | 3.261300 | 162.281 | 38,304 |
-| Local identity | 3.266833 | 162.000 | 38,304 |
+| Newton–Muon (block-4) | 3.262100 | 378.000 | 39,168 |
+| Local Diagonal | 3.261300 | 162.281 | 38,304 |
+| Local Identity | 3.266833 | 162.000 | 38,304 |
 
-Losses are means over seeds 2024, 2025 and 2027 in Table 2A. Table 2B uses the earlier matched panel ending in seed 2026. Memory comes from the separate timing runs in Table 3A. The 57% reduction applies to persistent K storage. Peak allocation decreases by 864 MiB. Local identity retains curvature state at the other matrices.
+Losses are means over seeds 2024, 2025 and 2027 in Table 2A. Table 2B uses the earlier matched panel ending in seed 2026. In the separate timing runs in Table 3A, both local variants reduced persistent *K* storage by **57%** and peak GPU memory by **864 MiB (2.2%)** relative to the four-block Newton–Muon control.
+
+### LLaMA-1B memory and capacity
+
+| Method | Peak at batch 8 (MiB) ↓ | Peak at batch 32 (MiB) ↓ | Maximum per-device batch ↑ |
+|---|---:|---:|---:|
+| Muon | 26,906 | 65,409 | 39 |
+| Newton–Muon (full K) | 35,982 | 74,484 | 34 |
+| Local Diagonal | 29,561 | 68,062 | 37 |
+| Local Identity | 29,560 | 68,061 | 37 |
+
+The Newton–Muon control stores the full *K* matrix at the feed-forward output projections. Relative to this control, both local variants reduced peak GPU memory by **17.8%** in the batch-8 timing runs and **8.6%** in the fixed batch-32 measurements. In a separate capacity test, both increased the largest successful per-device batch size from **34 to 37**. Muon stores no activation second moments and had the lowest measured peak on both models. See the [measurement protocols and calculations](experiments/REPRODUCTION.md#peak-gpu-memory-reductions).
 
 ## Redraw the figures
 

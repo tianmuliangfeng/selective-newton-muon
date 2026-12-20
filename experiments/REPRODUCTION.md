@@ -62,9 +62,33 @@ script checks that each method occupies each position once.
 | 3B | Throughput, timed peak memory | ex42, medians at device batch 8 |
 | 3C | Peak memory, optimizer state, K state, last successful batch / first out-of-memory batch | ex39, fixed device batch 32, joined to the adjacent capacity boundaries in ex20 |
 
-For GPT-124M, replacing block-4 with the diagonal route reduces persistent
-activation second-moment (K) storage from 378 to 162.28125 MiB, or about
-57%. The corresponding peak memory changes from 39,168 to 38,304 MiB.
-Panel 3C uses the recorded fixed-batch measurements and checks that the two
-reported capacity limits are adjacent. This CPU check does not repeat GPU
-training, timing or memory-capacity searches.
+### Peak GPU memory reductions
+
+The script reports peak memory in MiB. To recover the percentages in the
+[README](../README.md#reading-the-gpt-124m-results), compute
+`100 × (1 − variant_peak / control_peak)` for each local variant within
+the same panel. Use the unrounded measurements below and round the final
+percentage once to one decimal place. Each denominator is the Newton–Muon
+control for that panel. The `muon` rows give a separate baseline.
+
+| Panel | Peak in MiB by method | Newton–Muon control | Local Identity | Local Diagonal |
+| --- | --- | --- | ---: | ---: |
+| 3A · Modded GPT-124M | Median [`peak_memory_mib`](../core-results/results/05_systems/ex39_r1_efficiency/training_benchmark_runs.csv) | `block4` | `none` · 2.2% | `diag` · 2.2% |
+| 3B · LLaMA-1B, batch 8 | Median [`timed_training_peak_allocated_mib`](../core-results/results/05_systems/ex42_llama1b_efficiency/raw_runs.csv) | `newton_full` | `down_none` · 17.8% | `down_diag` · 17.8% |
+| 3C · LLaMA-1B, batch 32 | [`peak_allocated_mib`](../core-results/results/05_systems/ex39_r1_efficiency/fixed_batch_memory.csv) by `source_method` at `device_batch_size=32` | `newton_full` | `down_none` · 8.6% | `down_diag` · 8.6% |
+
+In 3A, both variants reduce peak memory from 39,168 to 38,304 MiB, a
+saving of 864 MiB (2.2%). The **57%** figure measures persistent storage
+for activation second moments. Apply the same formula to
+[`median_k_state_mib`](../core-results/results/05_systems/ex39_r1_efficiency/training_benchmark_summary.csv)
+and round to a whole percent. The four-block control stores 378 MiB,
+Local Identity stores 162 MiB and Local Diagonal stores 162.28125 MiB.
+
+### LLaMA-1B capacity
+
+Table 3C pairs the fixed batch-32 measurements with a
+[separate capacity search](../core-results/results/05_systems/ex20_llama1b_exact_capacity/exact_boundaries.csv).
+The largest successful per-device batch size (`max_success_device_batch`)
+was 34 for the full-K control, 37 for each local variant and 39 for Muon.
+The script checks that `first_oom_device_batch` is exactly one larger for
+each method. All checks use saved records and run on CPU.
