@@ -1,6 +1,6 @@
 # Allocating Curvature State in Newton–Muon
 
-**Sixian Zeng** · Qiuzhen College, Tsinghua University · [BibTeX](#citation)
+**Sixian Zeng** · Qiuzhen College, Tsinghua University · [Paper and abstract](https://tianmuliangfeng.github.io/papers/selective-newton-muon/) · [BibTeX](https://tianmuliangfeng.github.io/papers/selective-newton-muon/selective-newton-muon.bib)
 
 [Code](src/selective_newton_muon/) · [Experiments](experiments/REPRODUCTION.md) · [Figures](experiments/figures/) · [Training](experiments/TRAINING.md)
 
@@ -67,13 +67,14 @@ The paper and its illustrations are outside both grants.
 
 ## Citation
 
-Please cite the manuscript using the BibTeX below or the [citation metadata](CITATION.cff).
+Please cite the [manuscript](https://tianmuliangfeng.github.io/papers/selective-newton-muon/) using the BibTeX below or the [citation metadata](CITATION.cff).
 
 ```bibtex
 @misc{zeng2026allocating,
-  title  = {Allocating Curvature State in {Newton–Muon}},
-  author = {Sixian Zeng},
-  year   = {2026},
-  note   = {Manuscript}
+  author = {Zeng, Sixian},
+  title = {{Allocating Curvature State in Newton–Muon}},
+  year = {2026},
+  note = {Manuscript},
+  url = {https://tianmuliangfeng.github.io/papers/selective-newton-muon/}
 }
 ```
